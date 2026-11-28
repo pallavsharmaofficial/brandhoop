@@ -124,6 +124,68 @@
       }
     },
     {
+      "id": "realme-p4-power-5g",
+      "name": {
+        "en": "realme P4 Power 5G",
+        "hi": ""
+      },
+      "brand": "realme",
+      "category": "smartphone",
+      "callForBest": true,
+      "featured": true,
+      "emiEligible": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "8 GB + 128 GB",
+          "color": "",
+          "price": 29999,
+          "mrp": 29999,
+          "stock": 1
+        },
+        {
+          "id": "v2",
+          "label": "8 GB + 256 GB",
+          "color": "",
+          "price": 32999,
+          "mrp": 32999,
+          "stock": 1
+        }
+      ],
+      "refPriceLabel": {
+        "en": "Shop price, updated 28 Nov 2026",
+        "hi": "दुकान की कीमत, 28 नवंबर 2026 तक"
+      },
+      "description": {
+        "en": "Shop price as of 28 Nov 2026. Prices can change, so call or WhatsApp to confirm today’s price, gifts, offers and EMI.",
+        "hi": "28 नवंबर 2026 तक की दुकान की कीमत। कीमत बदल सकती है, इसलिए आज की कीमत, गिफ़्ट, ऑफ़र और EMI के लिए कॉल या WhatsApp करें।"
+      },
+      "specs": {
+        "display": "6.8-inch curved AMOLED, 144 Hz",
+        "chip": "MediaTek Dimensity 7400 Ultra",
+        "battery": "10,001 mAh",
+        "camera": "50 MP (OIS) + 8 MP rear, 16 MP front"
+      },
+      "highlights": [
+        {
+          "en": "10,001 mAh battery",
+          "hi": "10,001 mAh बैटरी"
+        },
+        {
+          "en": "6.8-inch 144 Hz AMOLED",
+          "hi": "6.8-इंच 144 Hz AMOLED"
+        },
+        {
+          "en": "MediaTek Dimensity 7400 Ultra",
+          "hi": "MediaTek Dimensity 7400 Ultra"
+        },
+        {
+          "en": "50 MP Sony main camera with OIS",
+          "hi": "50 MP Sony मुख्य कैमरा (OIS)"
+        }
+      ]
+    },
+    {
       "id": "vivo-y11-5g",
       "name": {
         "en": "vivo Y11 5G",
@@ -1419,6 +1481,73 @@
       }
     },
     {
+      "id": "realme-p4r-5g",
+      "name": {
+        "en": "realme P4r 5G",
+        "hi": ""
+      },
+      "brand": "realme",
+      "category": "smartphone",
+      "callForBest": true,
+      "featured": true,
+      "emiEligible": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "4 GB + 128 GB",
+          "color": "",
+          "price": 21999,
+          "mrp": 21999,
+          "stock": 1
+        },
+        {
+          "id": "v2",
+          "label": "6 GB + 128 GB",
+          "color": "",
+          "price": 24499,
+          "mrp": 24499,
+          "stock": 1
+        }
+      ],
+      "refPriceLabel": {
+        "en": "Shop price, updated 28 Nov 2026",
+        "hi": "दुकान की कीमत, 28 नवंबर 2026 तक"
+      },
+      "description": {
+        "en": "Shop price as of 28 Nov 2026. Prices can change, so call or WhatsApp to confirm today’s price, gifts, offers and EMI.",
+        "hi": "28 नवंबर 2026 तक की दुकान की कीमत। कीमत बदल सकती है, इसलिए आज की कीमत, गिफ़्ट, ऑफ़र और EMI के लिए कॉल या WhatsApp करें।"
+      },
+      "specs": {
+        "display": "6.8-inch HD+ display, 144 Hz",
+        "chip": "MediaTek Dimensity 6300",
+        "battery": "8,000 mAh, 45W charging",
+        "camera": "50 MP rear, 8 MP front",
+        "os": "realme UI 7 (Android 16)"
+      },
+      "highlights": [
+        {
+          "en": "8,000 mAh battery",
+          "hi": "8,000 mAh बैटरी"
+        },
+        {
+          "en": "144 Hz display",
+          "hi": "144 Hz डिस्प्ले"
+        },
+        {
+          "en": "45W fast charging",
+          "hi": "45W फ़ास्ट चार्जिंग"
+        },
+        {
+          "en": "50 MP camera",
+          "hi": "50 MP कैमरा"
+        },
+        {
+          "en": "MediaTek Dimensity 6300",
+          "hi": "MediaTek Dimensity 6300"
+        }
+      ]
+    },
+    {
       "id": "vivo-t5-pro-5g",
       "name": {
         "en": "vivo T5 Pro 5G",
@@ -1603,6 +1732,61 @@
         "generated": true,
         "sizeKb": 34
       }
+    },
+    {
+      "id": "realme-c83-5g",
+      "name": {
+        "en": "realme C83 5G",
+        "hi": ""
+      },
+      "brand": "realme",
+      "category": "smartphone",
+      "callForBest": true,
+      "featured": true,
+      "emiEligible": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "4 GB + 128 GB",
+          "color": "",
+          "price": 23999,
+          "mrp": 23999,
+          "stock": 1
+        }
+      ],
+      "refPriceLabel": {
+        "en": "Shop price, updated 28 Nov 2026",
+        "hi": "दुकान की कीमत, 28 नवंबर 2026 तक"
+      },
+      "description": {
+        "en": "Shop price as of 28 Nov 2026. Prices can change, so call or WhatsApp to confirm today’s price, gifts, offers and EMI.",
+        "hi": "28 नवंबर 2026 तक की दुकान की कीमत। कीमत बदल सकती है, इसलिए आज की कीमत, गिफ़्ट, ऑफ़र और EMI के लिए कॉल या WhatsApp करें।"
+      },
+      "specs": {
+        "display": "144 Hz display",
+        "chip": "MediaTek Dimensity 6300",
+        "battery": "7,000 mAh",
+        "camera": "13 MP rear camera",
+        "os": "realme UI 7 (Android 16)"
+      },
+      "highlights": [
+        {
+          "en": "7,000 mAh battery",
+          "hi": "7,000 mAh बैटरी"
+        },
+        {
+          "en": "144 Hz display",
+          "hi": "144 Hz डिस्प्ले"
+        },
+        {
+          "en": "13 MP camera",
+          "hi": "13 MP कैमरा"
+        },
+        {
+          "en": "MediaTek Dimensity 6300",
+          "hi": "MediaTek Dimensity 6300"
+        }
+      ]
     },
     {
       "id": "acc-earphones-wired",

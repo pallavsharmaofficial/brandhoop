@@ -89,8 +89,21 @@ DATA.update({
     prices=[('8 GB + 128 GB', 62999), ('8 GB + 256 GB', 69999), ('8 GB + 512 GB', 79999)],
     highlights=[('6.59-inch 144 Hz AMOLED', '6.59-इंच 144 Hz AMOLED'), ('Snapdragon 7 Gen 4', 'Snapdragon 7 Gen 4'), ('50 MP main (OIS) + 50 MP telephoto + 8 MP ultrawide', '50 MP मुख्य (OIS) + 50 MP टेलीफ़ोटो + 8 MP अल्ट्रावाइड'), ('50 MP front camera', '50 MP फ्रंट कैमरा'), ('90W fast charging', '90W फ़ास्ट चार्जिंग')],
     specs={'display': '6.59-inch AMOLED, 144 Hz', 'chip': 'Snapdragon 7 Gen 4', 'battery': '7,200 mAh, 90W charging (as reported)', 'camera': '50 MP (OIS) + 50 MP telephoto + 8 MP ultrawide rear, 50 MP front'}),
+ # ---- realme: prices given by the owner on 28 Nov 2026; specs from realme / GSMArena / Indian launch reports
+ 'realme-p4r-5g': dict(
+    prices=[('4 GB + 128 GB', 21999), ('6 GB + 128 GB', 24499)],
+    highlights=[('8,000 mAh battery', '8,000 mAh बैटरी'), ('144 Hz display', '144 Hz डिस्प्ले'), ('45W fast charging', '45W फ़ास्ट चार्जिंग'), ('50 MP camera', '50 MP कैमरा'), ('MediaTek Dimensity 6300', 'MediaTek Dimensity 6300')],
+    specs={'display': '6.8-inch HD+ display, 144 Hz', 'chip': 'MediaTek Dimensity 6300', 'battery': '8,000 mAh, 45W charging', 'camera': '50 MP rear, 8 MP front', 'os': 'realme UI 7 (Android 16)'}),
+ 'realme-c83-5g': dict(
+    prices=[('4 GB + 128 GB', 23999)],
+    highlights=[('7,000 mAh battery', '7,000 mAh बैटरी'), ('144 Hz display', '144 Hz डिस्प्ले'), ('13 MP camera', '13 MP कैमरा'), ('MediaTek Dimensity 6300', 'MediaTek Dimensity 6300')],
+    specs={'display': '144 Hz display', 'chip': 'MediaTek Dimensity 6300', 'battery': '7,000 mAh', 'camera': '13 MP rear camera', 'os': 'realme UI 7 (Android 16)'}),
+ 'realme-p4-power-5g': dict(
+    prices=[('8 GB + 128 GB', 29999), ('8 GB + 256 GB', 32999)],
+    highlights=[('10,001 mAh battery', '10,001 mAh बैटरी'), ('6.8-inch 144 Hz AMOLED', '6.8-इंच 144 Hz AMOLED'), ('MediaTek Dimensity 7400 Ultra', 'MediaTek Dimensity 7400 Ultra'), ('50 MP Sony main camera with OIS', '50 MP Sony मुख्य कैमरा (OIS)')],
+    specs={'display': '6.8-inch curved AMOLED, 144 Hz', 'chip': 'MediaTek Dimensity 7400 Ultra', 'battery': '10,001 mAh', 'camera': '50 MP (OIS) + 8 MP rear, 16 MP front'})
 })
 UPDATED = ('27 Nov 2026', '27 नवंबर 2026')   # every price above was last confirmed by the owner on this date
-# Each model carries the date its price was last confirmed by the owner. OPPO was given on 26 Nov, vivo on 27 Nov.
+# Each model carries the date its price was last confirmed by the owner. OPPO was given on 26 Nov, vivo on 27 Nov, realme on 28 Nov.
 for _pid, _d in DATA.items():
-    _d.setdefault('updated', UPDATED if _pid.startswith('vivo') else ('26 Nov 2026', '26 नवंबर 2026'))
+    _d.setdefault('updated', ('28 Nov 2026', '28 नवंबर 2026') if _pid.startswith('realme') else UPDATED if _pid.startswith('vivo') else ('26 Nov 2026', '26 नवंबर 2026'))

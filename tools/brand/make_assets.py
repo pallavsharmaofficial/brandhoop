@@ -293,7 +293,7 @@ h1{position:absolute;left:8mm;right:8mm;top:38mm;text-align:center;font-size:12.
 
 def price_cards():
     names = {r[0]: r[1] for r in _phones.PHONES}
-    for brand, key in (('vivo', 'vivo'), ('OPPO', 'oppo')):
+    for brand, key in (('vivo', 'vivo'), ('OPPO', 'oppo'), ('realme', 'realme')):
         ids = [pid for pid in _sd.DATA if pid.startswith(key + '-')]
         ids.sort(key=lambda i: min(p for _, p in _sd.DATA[i]['prices']))
         n = 3 if len(ids) > 9 or brand == 'OPPO' else 4
