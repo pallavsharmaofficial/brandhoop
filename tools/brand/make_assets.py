@@ -238,6 +238,37 @@ h1{position:absolute;left:0;right:0;top:57mm;text-align:center;font-size:18mm;li
         page(name, w, h, body, css=css, unit='mm', out_png=OUTB + f'print/{name}.png', pdf=OUTB + f'print/{name}.pdf', dsf=(w / 25.4 * 300) / (w / 25.4 * 96))
 
 
+def atakta_poster():
+    # "फ़ोन अटकता है?" : scan the QR, the Phone Doctor page checks the phone, and the repair rate list is on the same page.
+    steps = [('1', 'QR स्कैन करो', 'फ़ोन डॉक्टर पेज खुलेगा, कोई ऐप नहीं डालना'),
+             ('2', '1 मिनट की जाँच', 'स्पीड, बैटरी, टच, स्पीकर, कैमरा: फ़ोन की हालत सामने'),
+             ('3', 'रिपेयर चाहिए? रेट सूची', 'जो गड़बड़ मिले, उसका रेट उसी पेज पर')]
+    lis = ''.join(f'<li><b class="n">{n}</b><div><b class="hi">{t}</b><span class="hi">{d}</span></div></li>' for n, t, d in steps)
+    css = BG_CSS + """.in{position:absolute;width:210mm;height:297mm;transform-origin:0 0}.lg{position:absolute;left:0;right:0;top:13mm;display:flex;justify-content:center}
+h1{position:absolute;left:0;right:0;top:44mm;text-align:center;font-size:21mm;line-height:1.12;font-weight:800;margin:0}h1 span{display:block}h1 .o{color:var(--orange2);font-size:15.5mm}
+.chip{position:absolute;left:0;right:0;top:92mm;margin:0 auto;width:max-content;border:.6mm solid var(--orange);border-radius:8mm;padding:2mm 7mm;font-size:5.6mm;font-weight:800;background:rgba(216,102,42,.16)}
+.qc{position:absolute;left:0;right:0;top:108mm;margin:0 auto;width:80mm;background:#fff;border-radius:8mm;padding:7mm 7mm 3.5mm;border:1.6mm solid var(--orange);box-shadow:0 3mm 10mm rgba(0,0,0,.4)}
+.qr{width:66mm;height:66mm;margin:0 auto}.qr svg{display:block}.cap{margin-top:3mm;text-align:center;font-size:6mm;font-weight:800;color:var(--navy);line-height:1.2}.cap small{display:block;font-size:4mm;font-weight:600;color:#566170}
+.st{position:absolute;left:24mm;right:22mm;top:214mm;list-style:none;margin:0;padding:0}.st li{display:flex;gap:5mm;align-items:center;margin:0 0 3mm}
+.st .n{flex:none;width:11mm;height:11mm;border-radius:50%;background:var(--orange);color:#fff;font-size:6.4mm;display:grid;place-items:center;font-weight:800}
+.st div b{display:block;font-size:5.6mm;font-weight:800;line-height:1.2}.st div span{display:block;font-size:4.2mm;font-weight:500;color:#C5CCE4;line-height:1.3}
+.ft{position:absolute;left:0;right:0;bottom:13mm;text-align:center;font-size:4.2mm;line-height:1.5;color:#C5CCE4}.ft b{color:#fff}.ft span{display:block}
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--orange)}"""
+    for name, bw, bh, k in (('atakta-poster-a4', 210, 297, 1.0), ('atakta-poster-a5', 148, 210, 148 / 210)):
+        for suffix, b in (('trim', 0), ('bleed', 3)):
+            w, h = bw + 2 * b, bh + 2 * b
+            body = f"""<div class="art"></div><div class="in" style="left:{b}mm;top:{b}mm;transform:scale({k})">
+<div class="lg">{hlogo('76mm', 'dark')}</div>
+<h1 class="hi"><span>फ़ोन अटकता है?</span><span class="o">हैंग होता है? बैटरी जाती है?</span></h1>
+<div class="chip hi">QR स्कैन करो · अपने फ़ोन की हालत ख़ुद जानो</div>
+<div class="qc"><div class="qr">{qr(CARE_URL, P['navy'], '66mm')}</div><div class="cap hi">फ़ोन डॉक्टर · मुफ़्त जाँच<small>स्कैन करने के लिए कैमरा खोलिए</small></div></div>
+<ul class="st">{lis}</ul>
+<div class="ft"><b>Brandhoop Mobile Point</b><span class="hi">गेट नं. 5, कमला मोदी मार्केट, नीम का थाना</span><span><b>{C['phone']}</b> · <b>{C['phone2']}</b></span></div></div>
+<div class="bar" style="height:{(6 + b) * k if k < 1 else 6 + b}mm"></div>"""
+            dsf = 3.125 if bw == 210 else 4.4
+            page(f'{name}-{suffix}', w, h, body, css=css, unit='mm', out_png=OUTB + f'print/atakta/{name}-{suffix}-300dpi.png', pdf=OUTB + f'print/atakta/{name}-{suffix}.pdf', dsf=dsf)
+
+
 # ------------------------------------------------------------------ launch-day print set: auto-rickshaw posters, four more counter cards, daily-rate story cards
 SITE_URL = 'https://pallavsharmaofficial.github.io/brandhoop/'
 MAPS_URL = 'https://www.google.com/maps/place/Brandhoop+Mobile+Point/@27.7415504,75.7817561,17z/data=!3m1!4b1!4m6!3m5!1s0x396d275817d19c4f:0x92f9965c781103ad!8m2!3d27.7415504!4d75.7817561!16s%2Fg%2F11g1lxn9kc'
@@ -404,6 +435,6 @@ def logo_pngs():
     page('png-brandhoop-mark', 1200, 1200, f'<div class="c">{mark("900px")}</div>', css='body{background:transparent}.c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}', out_png=OUTB + 'logo/brandhoop-mark.png')
 
 if __name__ == '__main__':
-    cards(); poster(); social(); misc(); counter_tech(); care_poster(); rickshaw_posters(); counter_cards_more(); price_cards(); launch_plan(); icons(); logo_pngs()
+    cards(); poster(); social(); misc(); counter_tech(); care_poster(); atakta_poster(); rickshaw_posters(); counter_cards_more(); price_cards(); launch_plan(); icons(); logo_pngs()
     (BUILD / 'manifest.json').write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1))
     print(len(MANIFEST), 'pages')

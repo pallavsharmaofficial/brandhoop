@@ -1,0 +1,16 @@
+{
+  "_help": "Naresh ji ke asli rate yahan likhein. 'price' me poora rupaya (jaise 800) daalein; 'from' true ho to 'se shuru' dikhega. price null rahe to page par 'फ़ोन देखकर बताएँगे' dikhta hai. 'updated' me taareekh (YYYY-MM-DD) likhein, wahi page par dikhegi.",
+  "updated": null,
+  "note": "फ़ोन के मॉडल और पार्ट की क्वालिटी के हिसाब से रेट बदलता है। पक्का रेट फ़ोन देखकर बताया जाता है।",
+  "items": [
+    { "id": "screen", "icon": "🖥️", "name": "स्क्रीन / डिस्प्ले बदलना", "hint": "चटकी स्क्रीन, लाइनें, धब्बे, टच नहीं चलना", "price": null, "from": true, "when": ["screen", "touch", "ghost"] },
+    { "id": "battery", "icon": "🔋", "name": "बैटरी बदलना", "hint": "जल्दी उतरना, फूली हुई बैटरी, अपने-आप बंद होना", "price": null, "from": true, "when": ["battery"] },
+    { "id": "port", "icon": "🔌", "name": "चार्जिंग पोर्ट", "hint": "चार्ज न होना, केबल ढीली लगना", "price": null, "from": true, "when": ["charge"] },
+    { "id": "audio", "icon": "🔊", "name": "स्पीकर / माइक / रिंगर", "hint": "आवाज़ कम, खरखराहट, सामने वाले को आवाज़ न जाना", "price": null, "from": true, "when": ["speaker", "mic", "vibrate"] },
+    { "id": "camera", "icon": "📷", "name": "कैमरा ठीक करना", "hint": "धुँधला, धब्बा, कैमरा न खुलना", "price": null, "from": true, "when": ["camera"] },
+    { "id": "software", "icon": "⚙️", "name": "सॉफ़्टवेयर / फ़ॉर्मेट / अपडेट", "hint": "फ़ोन अटकना, हैंग होना, ऐप क्रैश, बार-बार रीस्टार्ट", "price": null, "from": false, "when": ["slow"] },
+    { "id": "water", "icon": "💧", "name": "पानी गिरा फ़ोन की सफ़ाई", "hint": "जितनी जल्दी लाएँ, उतना बचने का मौका", "price": null, "from": true, "when": [] },
+    { "id": "sensor", "icon": "🧭", "name": "सेंसर / GPS / फ़िंगरप्रिंट", "hint": "लोकेशन, घुमाना, फ़िंगरप्रिंट काम न करना", "price": null, "from": true, "when": ["sensor", "gps", "lock"] },
+    { "id": "glass", "icon": "🛡️", "name": "टेम्पर्ड ग्लास लगाना", "hint": "फ़ोन को आगे चटकने से बचाएँ", "price": null, "from": false, "when": [] }
+  ]
+}

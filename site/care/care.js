@@ -130,9 +130,41 @@
     tipBox('tipA', A); tipBox('tipB', B); tipBox('tipC', C);
   }
 
+
+  /* ---------- repair rate list (rates.json is filled in by the shop; no price is shown until it has one) ---------- */
+  var RATES = null;
+  function flags() {
+    var q = R.quick, f = {}; Object.keys(R.hw).forEach(function (k) { if (R.hw[k] === 'bad') f[k] = 1; });
+    if (q && (q.verdict !== 'ok' || q.score < 60)) f.slow = 1;
+    if (q && q.battery && !q.battery.charging && q.battery.level < 20) f.battery = 1;
+    return f;
+  }
+  function priceText(it) { return typeof it.price === 'number' ? (it.from ? '₹' + it.price + ' से' : '₹' + it.price) : 'फ़ोन देखकर बताएँगे'; }
+  function rates() {
+    var list = $('ratesList'); if (!list || !RATES) return;
+    var f = flags(), hit = [], rest = [];
+    RATES.items.forEach(function (it) { ((it.when || []).some(function (w) { return f[w]; }) ? hit : rest).push(it); });
+    function row(it, mark) {
+      return h('div', { class: 'res', style: mark ? 'border:1.5px solid var(--accent)' : '' }, h('div', {}, it.icon || '🛠️'),
+        h('div', { style: 'flex:1' }, h('b', {}, it.name + (mark ? '  ← आपकी जाँच के हिसाब से' : '')), h('small', { class: 'muted' }, it.hint || '')),
+        h('div', { style: 'font-weight:800;white-space:nowrap;color:' + (typeof it.price === 'number' ? 'var(--ink)' : 'var(--muted)') + ';font-size:' + (typeof it.price === 'number' ? '17px' : '13px') }, priceText(it)));
+    }
+    var box = $('ratesHit'); box.textContent = '';
+    if (R.quick || Object.keys(R.hw).length) {
+      if (hit.length) box.append(h('div', { class: 'tip' }, h('b', {}, 'आपके फ़ोन में ये दिक़्क़त मिली'), h('div', {}, 'इनके लिए रिपेयर की ज़रूरत पड़ सकती है। नीचे इनका रेट सबसे ऊपर है।')));
+      else box.append(h('div', { class: 'tip' }, h('b', {}, 'अभी कोई बड़ी गड़बड़ नहीं मिली'), h('div', {}, 'सफ़ाई के चरण (ऊपर, भाग 3) करके देखिए। फिर भी दिक़्क़त रहे तो फ़ोन दुकान पर दिखाइए, जाँच मुफ़्त है।')));
+    }
+    list.textContent = ''; hit.forEach(function (it) { list.append(row(it, true)); }); rest.forEach(function (it) { list.append(row(it, false)); });
+    var up = RATES.updated ? ' रेट की तारीख़: ' + RATES.updated + '.' : '';
+    $('ratesNote').textContent = (RATES.note || '') + up;
+    var lines = hit.map(function (it) { return '• ' + it.name; }).join('\n');
+    $('ratesWa').href = ASK('नमस्ते Brandhoop, मेरे फ़ोन में रिपेयर करानी है।' + (lines ? '\nजाँच में ये मिला:\n' + lines : '') + '\nकृपया रेट बताइए।');
+  }
+  fetch('rates.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { RATES = j; rates(); }).catch(function () { $('ratesNote').textContent = 'रेट सूची अभी नहीं खुल पाई। दुकान को कॉल या WhatsApp करके रेट पूछिए।'; });
+
   /* ---------- the report and the message to the shop ---------- */
   function report() {
-    var out = $('repOut'), L = [], q = R.quick; out.textContent = ''; var any = !!q || Object.keys(R.hw).length; if (!any) { out.textContent = 'ऊपर की जाँचें चलाइए, फिर यहाँ रिपोर्ट बनेगी।'; $('wa').classList.add('hide'); return; }
+    rates(); var out = $('repOut'), L = [], q = R.quick; out.textContent = ''; var any = !!q || Object.keys(R.hw).length; if (!any) { out.textContent = 'ऊपर की जाँचें चलाइए, फिर यहाँ रिपोर्ट बनेगी।'; $('wa').classList.add('hide'); return; }
     if (q) { out.append(card(q.verdict, 'रफ़्तार स्कोर ' + q.score + '/100', 'प्रोसेसर ' + q.cpu + ' ms · अटकाव ' + q.jank)); L.push('रफ़्तार स्कोर ' + q.score + '/100 (प्रोसेसर ' + q.cpu + ' ms, अटकाव ' + q.jank + ')'); if (q.mbps) L.push('इंटरनेट ' + q.mbps + ' Mbps'); if (q.battery) L.push('बैटरी ' + q.battery.level + '%'); }
     TESTS.forEach(function (t) { if (R.hw[t[0]]) { out.append(card(R.hw[t[0]] === 'ok' ? 'ok' : 'bad', t[1].replace(/^\S+\s/, ''), R.hw[t[0]] === 'ok' ? 'ठीक' : 'गड़बड़')); L.push(t[1].replace(/^\S+\s/, '') + ': ' + (R.hw[t[0]] === 'ok' ? 'ठीक' : 'गड़बड़')); } });
     var done = STEPS.filter(function (s) { return doneSteps[s[0]]; }).length; L.push('सफ़ाई के चरण: ' + done + '/' + STEPS.length);
@@ -144,5 +176,5 @@
   $('install').onclick = function () { if (ev) { ev.prompt(); ev = null; $('install').style.display = 'none'; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
   $('runQuick').onclick = runQuick; stepList(); tips(); report();
-  window.PhoneCare = { R: R, runQuick: runQuick, tips: tips, STEPS: STEPS };
+  window.PhoneCare = { R: R, runQuick: runQuick, tips: tips, report: report, STEPS: STEPS };
 })();

@@ -21,7 +21,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--accent);font-weight:70
 .score{font-size:42px;font-weight:800}.bar2{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--accent)}.hide{display:none!important}
 .pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;color:#fff}
 </style></head><body>
-<header><div class="in"><img src="../brand/logo/brandhoop-logo-horizontal-on-dark.svg" alt="Brandhoop Mobile Point"><h1>फ़ोन धीमा है? बैटरी जल्दी ख़त्म?</h1><p>1 मिनट में जाँचिए और फ़ोन को तेज़ रखने के आसान तरीके पाइए। बिना कोई ऐप डाले, बार-बार इस्तेमाल कीजिए। कैमरा, माइक या GPS की जाँच दबाने पर ही उसकी अनुमति माँगी जाती है।</p></div></header>
+<header><div class="in"><img src="../brand/logo/brandhoop-logo-horizontal-on-dark.svg" alt="Brandhoop Mobile Point"><div class="pill" style="background:var(--accent);margin-top:12px">📱 फ़ोन डॉक्टर · मुफ़्त</div><h1 style="margin-top:8px">फ़ोन धीमा है? बैटरी जल्दी ख़त्म?</h1><p>1 मिनट में जाँचिए और फ़ोन को तेज़ रखने के आसान तरीके पाइए। बिना कोई ऐप डाले, बार-बार इस्तेमाल कीजिए। कैमरा, माइक या GPS की जाँच दबाने पर ही उसकी अनुमति माँगी जाती है।</p><p style="margin-top:10px"><a class="btn or sm" href="#rates">🛠️ रिपेयर रेट सूची देखें</a></p></div></header>
 <main>
 <section id="quick"><h2>1 · फ़ोन की झटपट जाँच</h2><div class="muted">आपके फ़ोन में ही होती है। कोई फ़ाइल या जानकारी कहीं अपलोड नहीं होती।</div>
   <div class="row"><button class="or" id="runQuick" type="button">▶ जाँच शुरू करें</button></div><div id="quickOut"></div></section>
@@ -36,6 +36,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--accent);font-weight:70
   <li>पूरा स्टोरेज मत भरिए। 15 से 20% खाली रखिए।</li></ul></section>
 <div id="tipC"></div>
 <section id="report"><h2>5 · आपकी रिपोर्ट</h2><div id="repOut" class="muted">ऊपर की जाँचें चलाइए, फिर यहाँ रिपोर्ट बनेगी।</div><div class="row"><button class="or hide" id="wa" type="button">दुकान को WhatsApp पर भेजें</button></div></section>
+<section id="rates"><h2>6 · फ़ोन ठीक कराना हो तो: रिपेयर रेट सूची</h2><div class="muted" id="ratesNote">रेट सूची लोड हो रही है…</div><div id="ratesHit"></div><div id="ratesList"></div><div class="row"><a class="btn or" id="ratesWa" href="#" target="_blank" rel="noopener">WhatsApp पर पक्का रेट पूछें</a><a class="btn alt" href="tel:+918619767291">कॉल करें</a></div></section>
 <section id="app"><h2>Brandhoop ऐप</h2><div>दुकान के सारे फ़ोन, एक्सेसरी और रेट, एक जगह। आज की कीमत और ऑफ़र WhatsApp पर पूछिए।</div>
   <div class="row"><a class="btn or" href="../app/">ऐप खोलें (वेब)</a><a class="btn alt" href="../download/brandhoop.apk" download>ऐप डाउनलोड (APK)</a><button class="alt" id="install" type="button" style="display:none">इस पेज को ऐप बनाएँ</button></div>
   <div class="muted" style="margin-top:6px">iPhone पर: Share दबाकर "Add to Home Screen"।</div></section>
