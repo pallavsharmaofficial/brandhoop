@@ -56,8 +56,49 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   String? _mobile(String? v) => RegExp(r'^[6-9]\d{9}$').hasMatch(v?.trim() ?? '') ? null : '10-digit mobile number';
   String? _imei(String? v) => (v == null || v.isEmpty || RegExp(r'^\d{15}$').hasMatch(v)) ? null : 'IMEI is 15 digits';
 
+  /// First problem in the form as (step, message), or null. Checked by hand so an error on a step
+  /// that is not open is never hidden.
+  (int, String)? _problem({int upTo = 2}) {
+    final checks = <(int, String?)>[
+      (0, _req(name.text) == null ? null : 'Enter the customer name'),
+      (0, _mobile(mobile.text) == null ? null : 'Customer mobile must be 10 digits starting 6-9'),
+      (0, alt.text.trim().isEmpty || _mobile(alt.text) == null ? null : 'Alternate mobile must be 10 digits, or leave it empty'),
+      (1, !ios || serial.text.trim().isNotEmpty ? null : 'Enter the iPhone serial number'),
+      (1, _imei(imei1.text.trim()) == null ? null : 'IMEI 1 must be 15 digits, or leave it empty'),
+      (1, _imei(imei2.text.trim()) == null ? null : 'IMEI 2 must be 15 digits, or leave it empty'),
+      (2, (double.tryParse(total.text.trim()) ?? 0) > 0 ? null : 'Enter the total price'),
+      (2, (double.tryParse(down.text.trim().isEmpty ? '0' : down.text.trim()) ?? -1) >= 0 ? null : 'Down payment must be a number'),
+      (2, (int.tryParse(count.text.trim()) ?? 0) >= 1 ? null : 'Enter the number of EMIs'),
+      (2, (double.tryParse(emi.text.trim()) ?? 0) > 0 ? null : 'Enter the EMI amount'),
+    ];
+    for (final (st, msg) in checks) {
+      if (st <= upTo && msg != null) return (st, msg);
+    }
+    return null;
+  }
+
+  void _next() {
+    final p = _problem(upTo: _step);
+    if (p != null) {
+      setState(() => _step = p.$1);
+      _form.currentState?.validate();
+      toast(context, p.$2, error: true);
+      return;
+    }
+    if (_step < 2) {
+      setState(() => _step++);
+    } else {
+      _submit();
+    }
+  }
+
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    final p = _problem();
+    if (p != null) {
+      setState(() => _step = p.$1);
+      toast(context, p.$2, error: true);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final r = await Api.I.post('/api/sales', {
@@ -170,7 +211,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
           child: Stepper(
             currentStep: _step,
             onStepTapped: (i) => setState(() => _step = i),
-            onStepContinue: () => _step < 2 ? setState(() => _step++) : _submit(),
+            onStepContinue: _next,
             onStepCancel: _step == 0 ? null : () => setState(() => _step--),
             controlsBuilder: (context, details) => Padding(
               padding: const EdgeInsets.only(top: 16),
