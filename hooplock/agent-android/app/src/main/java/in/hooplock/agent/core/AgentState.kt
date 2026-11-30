@@ -92,5 +92,22 @@ object Crypto {
         return if (MessageDigest.isEqual(expected.toByteArray(), m.groupValues[3].toByteArray())) seq to code else null
     }
 
+    /** 8-digit offline unlock code the shop reads out over a call (see server pinCode). */
+    fun pin(keyHex: String, deviceId: String, seq: Int, code: Char): String {
+        val h = hmac(keyHex, "HL2|$deviceId|$seq|$code")
+        val n = ((h[0].toLong() and 0xff) shl 24) or ((h[1].toLong() and 0xff) shl 16) or ((h[2].toLong() and 0xff) shl 8) or (h[3].toLong() and 0xff)
+        return (n % 100_000_000L).toString().padStart(8, '0')
+    }
+
+    /** Finds which newer sequence/action an entered code belongs to. */
+    fun matchPin(keyHex: String, deviceId: String, lastSeq: Int, entered: String): Pair<Int, Char>? {
+        val digits = entered.filter { it.isDigit() }
+        if (digits.length != 8) return null
+        for (seq in lastSeq + 1..lastSeq + 40) for (code in charArrayOf('U', 'X')) {
+            if (MessageDigest.isEqual(pin(keyHex, deviceId, seq, code).toByteArray(), digits.toByteArray())) return seq to code
+        }
+        return null
+    }
+
     private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 }

@@ -36,6 +36,15 @@ class CryptoTest {
         assertEquals(LockLevel.LOCKED, AgentState.parse(payload).effectiveLevel(1_800_000_001))
     }
 
+    @Test fun unlockCodes() {
+        assertEquals("31582832", Crypto.pin(key, id, 8, 'U'))
+        assertEquals("72954648", Crypto.pin(key, id, 9, 'X'))
+        assertEquals(8 to 'U', Crypto.matchPin(key, id, 7, "3158 2832"))
+        assertEquals(9 to 'X', Crypto.matchPin(key, id, 3, "72954648"))
+        assertNull(Crypto.matchPin(key, id, 8, "31582832")) // already used
+        assertNull(Crypto.matchPin(key, id, 7, "12345678"))
+    }
+
     @Test fun smsCommands() {
         assertEquals(8 to 'U', Crypto.parseSms(key, id, "HL1 8 U 78wZhZQWmTFzqqI7Ylg4RQ"))
         assertNull(Crypto.parseSms(key, id, "HL1 8 L 78wZhZQWmTFzqqI7Ylg4RQ"))

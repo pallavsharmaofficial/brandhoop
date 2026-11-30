@@ -460,7 +460,7 @@ class DemoBackend {
     d['changedAt'] = _now();
     _audit(d['merchantId'] as String, user['id'] as String?, 'device.$next', d['id'] as String, {'reason': reason, if (message != null) 'message': message});
     if (next == 'locked') _addLocation(d['id'] as String, 'locked');
-    return {'seq': d['stateSeq'], 'sms': d['platform'] == 'ios' ? null : _sms(d), 'smsTo': d['sim1Number'], 'changed': true};
+    return {'seq': d['stateSeq'], 'sms': d['platform'] == 'ios' ? null : _sms(d), 'pin': next == 'unlocked' && d['platform'] != 'ios' ? List.generate(8, (_) => _rnd.nextInt(10)).join() : null, 'smsTo': d['sim1Number'], 'changed': true};
   }
 
   void _addLocation(String deviceId, String reason) {
@@ -509,6 +509,7 @@ class DemoBackend {
     _audit(d['merchantId'] as String, user['id'] as String?, 'device.release', d['id'] as String, {'force': force});
     return {
       'sms': d['platform'] == 'ios' ? null : _sms(d),
+      'pin': d['platform'] == 'ios' ? null : List.generate(8, (_) => _rnd.nextInt(10)).join(),
       if (d['platform'] == 'ios') 'appleBusinessManager': 'Also release this serial number from Apple Business Manager (Devices > Release).',
     };
   }

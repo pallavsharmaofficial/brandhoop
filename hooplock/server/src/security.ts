@@ -57,3 +57,14 @@ export function smsCommand(commandKey: string, deviceId: string, seq: number, st
   const sig = hmac(commandKey, `HL1|${deviceId}|${seq}|${code}`).subarray(0, 16).toString('base64url');
   return `HL1 ${seq} ${code} ${sig}`;
 }
+
+/**
+ * Offline unlock code the shop reads to the customer over a phone call (a locked phone can always
+ * call the shop). 8 digits = first 4 bytes of HMAC-SHA256(key, "HL2|<deviceId>|<seq>|<code>") mod 10^8.
+ * The phone accepts it only for a sequence newer than the last one it applied, so each code works once.
+ */
+export function pinCode(commandKey: string, deviceId: string, seq: number, state: 'unlocked' | 'released'): string {
+  const code = state === 'released' ? 'X' : 'U';
+  const n = hmac(commandKey, `HL2|${deviceId}|${seq}|${code}`).readUInt32BE(0) % 100_000_000;
+  return String(n).padStart(8, '0');
+}

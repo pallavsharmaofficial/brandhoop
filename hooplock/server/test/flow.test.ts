@@ -162,6 +162,8 @@ describe('HoopLock end to end', () => {
     expect(part.body.unlocked).toBe(false);
     const rest = await call('POST', `/api/devices/${deviceId}/payments`, staffToken, { amount: 2284, method: 'upi', ref: 'UTR1' });
     expect(rest.body.unlocked).toBe(true);
+    const code = await call('GET', `/api/devices/${deviceId}/offline-code`, ownerToken);
+    expect(code.body.pin).toMatch(/^\d{8}$/);
     const d = await call('GET', `/api/devices/${deviceId}`, ownerToken);
     expect(d.body.lockState).toBe('unlocked');
     expect(d.body.summary.paidCount).toBe(2);

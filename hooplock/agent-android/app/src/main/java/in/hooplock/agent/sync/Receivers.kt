@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.provider.Telephony
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccountHandle
 import android.telephony.TelephonyManager
@@ -30,21 +29,6 @@ class BootReceiver : BroadcastReceiver() {
     }
 }
 
-/** Offline commands by SMS ("HL1 <seq> <code> <sig>"), signed with this phone's own key. */
-class SmsCommandReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
-        val prefs = Prefs(ctx)
-        if (!prefs.enrolled) return
-        val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
-        val text = msgs.joinToString("") { it.messageBody ?: "" }
-        if (!text.contains("HL1 ")) return
-        val cmd = Crypto.parseSms(prefs.commandKey, prefs.deviceId, text) ?: return
-        if (Enforcer.acceptSms(ctx, cmd.first, cmd.second)) {
-            Syncer.addEvent(ctx, "sms_command", JSONObject().put("seq", cmd.first).put("code", cmd.second.toString()))
-            Syncer.syncNow(ctx, "sms")
-        }
-    }
-}
 
 /** Which numbers a fully locked phone may call: the shop's numbers. Emergency numbers are never blocked. */
 object CallRules {

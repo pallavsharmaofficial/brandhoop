@@ -1,7 +1,7 @@
 import { config } from '../config.js';
 import { one, q, type Db, pool } from '../db.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
-import { randomToken, signState, smsCommand, type LockState } from '../security.js';
+import { pinCode, randomToken, signState, smsCommand, type LockState } from '../security.js';
 import type { AuthUser } from '../auth.js';
 import { audit } from './audit.js';
 import { pushSync } from './fcm.js';
@@ -36,7 +36,7 @@ export async function setLockState(
   merchantId: string,
   next: LockState,
   opts: { user: AuthUser | null; reason: string; message?: string; skipRules?: boolean; log?: any },
-): Promise<{ seq: number; sms: string | null; changed: boolean }> {
+): Promise<{ seq: number; sms: string | null; pin: string | null; changed: boolean }> {
   const d = await getDevice(deviceId, merchantId);
   if (d.status === 'released') throw conflict('This phone is already released');
   if (d.status === 'removed') throw conflict('The locker app is no longer on this phone');
@@ -66,11 +66,12 @@ export async function setLockState(
   if (d.platform === 'ios') {
     const m = await one<{ name: string; phone: string }>('select name, phone from merchants where id = $1', [merchantId]);
     await iosApplyLock(deviceId, next as 'locked' | 'unlocked', m!, opts.message ?? d.lock_message);
-    return { seq: row!.state_seq, sms: null, changed };
+    return { seq: row!.state_seq, sms: null, pin: null, changed };
   }
   void pushSync(row!.fcm_token, opts.log);
   const sms = row!.command_key ? smsCommand(row!.command_key, deviceId, row!.state_seq, next) : null;
-  return { seq: row!.state_seq, sms, changed };
+  const pin = row!.command_key && next === 'unlocked' ? pinCode(row!.command_key, deviceId, row!.state_seq, 'unlocked') : null;
+  return { seq: row!.state_seq, sms, pin, changed };
 }
 
 export async function requestRelease(deviceId: string, merchantId: string, user: AuthUser, force: boolean, log?: any) {
@@ -89,7 +90,10 @@ export async function requestRelease(deviceId: string, merchantId: string, user:
     return { sms: null, appleBusinessManager: 'Also release this serial number from Apple Business Manager (Devices > Release).' };
   }
   void pushSync(row!.fcm_token, log);
-  return { sms: row!.command_key ? smsCommand(row!.command_key, deviceId, row!.state_seq, 'released') : null };
+  return {
+    sms: row!.command_key ? smsCommand(row!.command_key, deviceId, row!.state_seq, 'released') : null,
+    pin: row!.command_key ? pinCode(row!.command_key, deviceId, row!.state_seq, 'released') : null,
+  };
 }
 
 export function upiLink(upiId: string, shop: string, amount: number | null, note: string) {

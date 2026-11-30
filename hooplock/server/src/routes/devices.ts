@@ -8,7 +8,7 @@ import { applyPayment, loanSummary } from '../services/loans.js';
 import { getDevice, issueEnrollment, LOCK_REASONS, requestRelease, setLockState } from '../services/devices.js';
 import { pushSync } from '../services/fcm.js';
 import { sendSms } from '../services/sms.js';
-import { smsCommand } from '../security.js';
+import { pinCode, smsCommand } from '../security.js';
 import { iosLocate } from '../services/mdm.js';
 
 export async function deviceRoutes(app: FastifyInstance) {
@@ -35,7 +35,8 @@ export async function deviceRoutes(app: FastifyInstance) {
     const d = await getDevice(id, mid);
     if (!d.command_key) throw conflict('Phone not enrolled yet');
     const state = d.status === 'released' ? 'released' : d.lock_state;
-    return { state, sms: smsCommand(d.command_key, d.id, d.state_seq, state), smsTo: d.sim1_number };
+    const pin = state === 'unlocked' || state === 'released' ? pinCode(d.command_key, d.id, d.state_seq, state) : null;
+    return { state, sms: smsCommand(d.command_key, d.id, d.state_seq, state), pin, smsTo: d.sim1_number };
   });
 
   app.post('/api/devices/:id/enrollment', async (req) => {

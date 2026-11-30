@@ -41,7 +41,6 @@ class Policy(private val ctx: Context) {
         if (Build.VERSION.SDK_INT >= 29) add(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         add(Manifest.permission.READ_PHONE_STATE)
         add(Manifest.permission.READ_PHONE_NUMBERS)
-        add(Manifest.permission.RECEIVE_SMS)
         add(Manifest.permission.CALL_PHONE)
         add(Manifest.permission.PROCESS_OUTGOING_CALLS)
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)

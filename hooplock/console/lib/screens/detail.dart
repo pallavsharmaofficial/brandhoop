@@ -180,7 +180,7 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
         if (_offline)
           const Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text('Offline mode: for a phone without internet. Each action makes a signed SMS code — send it from your phone to the customer\'s SIM.', style: TextStyle(color: muted)),
+            child: Text('Offline mode: for a phone without internet. Unlock / Release gives an 8-digit code: the customer calls the shop and you read it out; they type it on the lock screen.', style: TextStyle(color: muted)),
           ),
         const SizedBox(height: 14),
         _actionsGrid(d, s),
@@ -265,37 +265,36 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
     if (r == null || !mounted) return;
     await _load();
     if (_offline) {
-      _smsSheet(r['sms'] as String?, r['smsTo'] as String?);
+      _codeSheet(r['pin'] as String?);
     } else if (mounted) {
       toast(context, 'Sent. The phone applies it within seconds when online.');
     }
   }
 
-  void _smsSheet(String? code, String? to) {
-    if (code == null) return;
+  void _codeSheet(String? pin) {
     showModalBottomSheet(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Send this SMS to the customer\'s phone', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            Text('To: ${to ?? '-'}', style: const TextStyle(color: muted)),
-            const SizedBox(height: 12),
-            SelectableText(code, style: const TextStyle(fontFamily: 'monospace', fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: const Icon(Icons.sms),
-              label: const Text('Open SMS app'),
-              onPressed: () => launchUrl(Uri(scheme: 'sms', path: to ?? '', queryParameters: {'body': code})),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(icon: const Icon(Icons.copy), label: const Text('Copy'), onPressed: () {
-              Clipboard.setData(ClipboardData(text: code));
-              toast(ctx, 'Copied');
-            }),
-          ]),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: pin == null
+              ? const [
+                  Text('Saved. The phone applies it as soon as it is online.', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  SizedBox(height: 8),
+                  Text('A phone that stays offline for many days while an EMI is due restricts its apps by itself.', style: TextStyle(color: muted)),
+                ]
+              : [
+                  const Text('Unlock code for the customer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  const Text('Customer calls the shop from the locked phone → tap "Enter unlock code from shop" → types this code. Works without internet, once.\nग्राहक लॉक फ़ोन से दुकान को कॉल करे → "दुकान से मिला अनलॉक कोड डालें" → यह कोड डाले।', style: TextStyle(color: muted)),
+                  const SizedBox(height: 16),
+                  Center(child: SelectableText('${pin.substring(0, 4)} ${pin.substring(4)}', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: 4))),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(icon: const Icon(Icons.copy), label: const Text('Copy'), onPressed: () {
+                    Clipboard.setData(ClipboardData(text: pin));
+                    toast(ctx, 'Copied');
+                  }),
+                ]),
         ),
       ),
     );
@@ -427,7 +426,7 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
     if (r == null) return;
     if (r['appleBusinessManager'] != null && mounted) toast(context, r['appleBusinessManager'] as String);
     await _load();
-    if (_offline) _smsSheet(r['sms'] as String?, _d!['sim1Number'] as String?);
+    if (_offline) _codeSheet(r['pin'] as String?);
   }
 
   Future<void> _editCustomer(Map<String, dynamic> c) async {

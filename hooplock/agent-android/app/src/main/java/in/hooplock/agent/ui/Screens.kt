@@ -196,11 +196,33 @@ class LockActivity : Activity() {
             })
         }
         col.addView(Ui.button(this, getString(R.string.emergency), 2) { emergency() })
+        col.addView(Ui.button(this, getString(R.string.enter_code), 1) { askCode() })
         col.addView(Ui.button(this, getString(R.string.refresh), 1) {
             Syncer.syncNow(this, "customer_check")
             it(getString(R.string.checking))
         })
         setContentView(Ui.scroll(this, col))
+    }
+
+    private fun askCode() {
+        val input = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.code_hint)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
+            textSize = 24f
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.enter_code)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                when (Enforcer.acceptPin(this, input.text.toString())) {
+                    Enforcer.PinResult.OK -> it(getString(R.string.code_ok))
+                    Enforcer.PinResult.WRONG -> it(getString(R.string.code_wrong))
+                    Enforcer.PinResult.WAIT -> it(getString(R.string.code_wait))
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun it(msg: String) = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()

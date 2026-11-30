@@ -54,6 +54,25 @@ object Enforcer {
         return true
     }
 
+    /** Unlock code typed on the lock screen. Max 5 wrong tries, then a 30-minute wait. */
+    @Synchronized
+    fun acceptPin(ctx: Context, entered: String): PinResult {
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        if (now < prefs.pinLockedUntil) return PinResult.WAIT
+        val m = Crypto.matchPin(prefs.commandKey, prefs.deviceId, prefs.lastSeq, entered)
+        if (m == null) {
+            prefs.pinFails = prefs.pinFails + 1
+            if (prefs.pinFails >= 5) { prefs.pinFails = 0; prefs.pinLockedUntil = now + 30 * 60_000L }
+            return PinResult.WRONG
+        }
+        prefs.pinFails = 0
+        acceptSms(ctx, m.first, m.second)
+        return PinResult.OK
+    }
+
+    enum class PinResult { OK, WRONG, WAIT }
+
     @Synchronized
     fun enforce(ctx: Context) {
         val prefs = Prefs(ctx)

@@ -18,6 +18,11 @@
     <string name="emergency">Emergency call</string>
     <string name="refresh">I have paid — check again</string>
     <string name="checking">Checking…</string>
+    <string name="enter_code">Enter unlock code from shop</string>
+    <string name="code_hint">8-digit code</string>
+    <string name="code_wrong">Wrong code. Call the shop for the right code.</string>
+    <string name="code_wait">Too many wrong codes. Try again in 30 minutes.</string>
+    <string name="code_ok">Unlocked</string>
     <string name="warning_title">EMI payment overdue</string>
     <string name="warning_body">Please pay your EMI to keep using this phone without restriction.</string>
     <string name="ok">OK, I will pay</string>
