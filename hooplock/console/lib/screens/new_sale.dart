@@ -313,6 +313,10 @@ class _EnrollQrScreenState extends State<EnrollQrScreen> {
             Text(expired ? 'QR expired' : 'Valid for ${left!.inMinutes}:${(left.inSeconds % 60).toString().padLeft(2, '0')}',
                 textAlign: TextAlign.center, style: TextStyle(color: expired ? danger : muted, fontWeight: FontWeight.w600)),
             if (expired) Padding(padding: const EdgeInsets.only(top: 8), child: FilledButton(onPressed: _make, child: const Text('Make a new QR'))),
+            if (!kDemo) Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: SelectableText('Setup code (USB setup): ${_e!['token']}', textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 13)),
+            ),
             const SizedBox(height: 4),
             const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: brand)),

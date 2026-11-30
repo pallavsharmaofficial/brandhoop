@@ -43,6 +43,15 @@ object Syncer {
         prefs.lastContactAt = System.currentTimeMillis()
         val st = r.getJSONObject("state")
         Enforcer.accept(ctx, st.getString("payload"), st.getString("sig"))
+        if (!prefs.consentGiven) showConsent(ctx)
+    }
+
+    /** Opens the agreement screen (and leaves a notification in case the screen is covered). */
+    fun showConsent(ctx: Context) {
+        val i = android.content.Intent(ctx, `in`.hooplock.agent.ui.EnrollActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        runCatching { ctx.startActivity(i) }
+        Enforcer.notice(ctx, 0, ctx.getString(`in`.hooplock.agent.R.string.consent_title))
     }
 
     fun sync(ctx: Context, reason: String) {

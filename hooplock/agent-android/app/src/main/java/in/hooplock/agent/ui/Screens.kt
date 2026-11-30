@@ -34,9 +34,25 @@ class EnrollActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        HoopAdminReceiver.extrasOf(intent)?.let { HoopAdminReceiver.saveExtras(this, it) }
-        Policy(this).applyBase()
-        Syncer.schedule(this)
+        runCatching { HoopAdminReceiver.extrasOf(intent)?.let { HoopAdminReceiver.saveExtras(this, it) } }
+        // USB setup (adb): am start -n in.hooplock.agent/.ui.EnrollActivity --es server <url> --es token <token>
+        runCatching {
+            val server = intent?.getStringExtra("server"); val token = intent?.getStringExtra("token")
+            if (!prefs.enrolled && Policy(this).isDeviceOwner && server != null && token != null) {
+                prefs.server = server; prefs.enrollToken = token
+            }
+        }
+        runCatching { Policy(this).applyBase() }
+        runCatching { Syncer.schedule(this) }
+        // Inside Android's setup wizard: never block or fail it. Hand control back at once; the phone is
+        // already protected (Device Owner). Registration runs in the background right after, and the
+        // agreement screen opens as soon as it is done.
+        if (intent?.action == android.app.admin.DevicePolicyManager.ACTION_ADMIN_POLICY_COMPLIANCE) {
+            runCatching { Syncer.syncNow(this, "provisioned") }
+            setResult(RESULT_OK)
+            finish()
+            return
+        }
         if (prefs.enrolled) showConsent() else connect()
     }
 
@@ -240,6 +256,12 @@ class StatusActivity : Activity() {
                 })
             }
             st == null -> col.addView(Ui.text(this, getString(R.string.status_not_enrolled), 16f))
+            !prefs.consentGiven -> {
+                col.addView(Ui.text(this, getString(R.string.consent_title), 18f, bold = true))
+                col.addView(Ui.button(this, getString(R.string.consent_accept)) {
+                    startActivity(Intent(this, EnrollActivity::class.java))
+                })
+            }
             else -> {
                 col.addView(Ui.text(this, getString(R.string.status_ok, st.shopName, st.nextDue ?: "-"), 16f))
                 if (st.dueAmount > 0) col.addView(Ui.text(this, getString(R.string.due_amount, Ui.rupees(st.dueAmount)), 18f, bold = true))

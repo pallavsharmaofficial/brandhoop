@@ -22,7 +22,9 @@ DOMAIN="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 export PUBLIC_URL="https://${CODESPACE_NAME:-localhost}-8080.${DOMAIN}"
 export DATABASE_URL="postgres://hooplock:hooplock@localhost:5432/hooplock"
 export NODE_ENV=production PORT=8080
-export AGENT_APK_URL="https://pallavsharmaofficial.github.io/hooplock/agent/hooplock-agent.apk"
+# The test server hands out the locker app itself, so its log shows whether a phone downloaded it.
+export AGENT_DIR="$(cd "$HERE/../../agent-dist" && pwd)"
+export AGENT_APK_URL="$PUBLIC_URL/agent/hooplock-agent.apk"
 export AGENT_SIGNATURE_CHECKSUM="yX2RBYc2wS6WHuSHBgmIHJNz1J3QSrScV4_Sdu-fRhA"
 
 pkill -f "node dist/src/index.js" 2>/dev/null || true
