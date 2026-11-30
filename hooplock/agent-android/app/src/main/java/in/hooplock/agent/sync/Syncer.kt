@@ -141,9 +141,46 @@ object Syncer {
             "sync", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES).build(),
         )
+        scheduleAlarm(ctx, force = false)
     }
 
-    fun syncNow(ctx: Context, reason: String = "now") {
+    /**
+     * Second, independent heartbeat: a one-shot "allow while idle" alarm every 15 minutes, re-armed by
+     * AlarmReceiver each time it fires. Unlike setInexactRepeating it still fires while the phone dozes.
+     * force=false keeps an alarm that is already pending (app restarts must not push it back).
+     */
+    fun scheduleAlarm(ctx: Context, force: Boolean) {
+        runCatching {
+            val i = android.content.Intent(ctx, AlarmReceiver::class.java)
+            if (!force && android.app.PendingIntent.getBroadcast(ctx, 0, i,
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_NO_CREATE) != null) return
+            val pi = android.app.PendingIntent.getBroadcast(ctx, 0, i,
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+            ctx.getSystemService(android.app.AlarmManager::class.java).setAndAllowWhileIdle(
+                android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                android.os.SystemClock.elapsedRealtime() + android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, pi,
+            )
+        }.onFailure { Log.w(TAG, "alarm schedule failed: ${it.message}") }
+    }
+
+    private val syncLock = Any()
+
+    /**
+     * Sync at once on a plain thread. WorkManager jobs alone are not enough: on Samsung (One UI 7/8) a
+     * fresh Device Owner app sits in the "never" standby bucket and its jobs can wait for hours, so
+     * "Check again", boot and push did nothing. The job is still queued as a retry if this run fails.
+     */
+    fun syncNow(ctx: Context, reason: String = "now", onDone: (() -> Unit)? = null) {
+        val app = ctx.applicationContext
+        Thread {
+            val ok = runCatching { synchronized(syncLock) { sync(app, reason) } }
+                .onFailure { Log.w(TAG, "direct sync failed: ${it.message}") }.isSuccess
+            if (!ok) runCatching { enqueueSync(app, reason) }
+            onDone?.let { runCatching(it) }
+        }.start()
+    }
+
+    private fun enqueueSync(ctx: Context, reason: String) {
         WorkManager.getInstance(ctx).enqueueUniqueWork(
             "sync-now", ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<SyncWorker>()

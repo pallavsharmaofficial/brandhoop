@@ -1,0 +1,11 @@
+# Railway: builds the HoopLock server (API + shop web app + locker APK) from hooplock/Dockerfile.
+# Add a PostgreSQL service in the same project and set the variables in hooplock/docs/GO-LIVE.md.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "hooplock/Dockerfile"
+
+[deploy]
+healthcheckPath = "/healthz"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

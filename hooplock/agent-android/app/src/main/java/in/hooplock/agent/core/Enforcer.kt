@@ -99,7 +99,7 @@ object Enforcer {
                 policy.exitLock(); policy.suspendApps(prefs, true); showRestrictedNote(ctx)
             }
             LockLevel.LOCKED -> {
-                policy.suspendApps(prefs, true); policy.enterLock(); start(ctx, LockActivity::class.java)
+                policy.suspendApps(prefs, true); policy.enterLock(); if (!LockActivity.showing) start(ctx, LockActivity::class.java)
             }
         }
         ctx.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(ctx.packageName))

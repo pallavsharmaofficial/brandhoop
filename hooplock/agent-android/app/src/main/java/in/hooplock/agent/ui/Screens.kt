@@ -35,7 +35,7 @@ class EnrollActivity : Activity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         runCatching { HoopAdminReceiver.extrasOf(intent)?.let { HoopAdminReceiver.saveExtras(this, it) } }
-        // USB setup (adb): am start -n in.hooplock.agent/.ui.EnrollActivity --es server <url> --es token <token>
+        // USB setup (adb): am start -n in.hooplock.agent/.ui.UsbSetup --es server <url> --es token <token>
         runCatching {
             val server = intent?.getStringExtra("server"); val token = intent?.getStringExtra("token")
             if (!prefs.enrolled && Policy(this).isDeviceOwner && server != null && token != null) {
@@ -58,7 +58,7 @@ class EnrollActivity : Activity() {
 
     private fun connect() {
         val col = Ui.column(this, 32).apply { gravity = Gravity.CENTER }
-        col.addView(ImageView(this).apply { setImageResource(R.drawable.ic_lock) })
+        col.addView(Ui.brandLogo(this))
         col.addView(Ui.text(this, getString(R.string.enroll_connecting), 18f, center = true))
         col.addView(ProgressBar(this))
         setContentView(col)
@@ -81,7 +81,7 @@ class EnrollActivity : Activity() {
     private fun showConsent() {
         val st = prefs.state()
         val col = Ui.column(this, 24)
-        col.addView(ImageView(this).apply { setImageResource(R.drawable.ic_lock) })
+        col.addView(Ui.brandLogo(this))
         col.addView(Ui.text(this, getString(R.string.consent_title), 24f, bold = true))
         col.addView(Ui.text(this, getString(R.string.consent_body, st?.shopName ?: ""), 16f))
         if (st != null) {
@@ -117,6 +117,7 @@ class EnrollActivity : Activity() {
 
     private fun done() {
         Enforcer.enforce(this)
+        Syncer.syncNow(this, "consent")
         setResult(RESULT_OK)
         finish()
     }
@@ -124,6 +125,10 @@ class EnrollActivity : Activity() {
 
 /** Full lock screen. Only: call the shop, emergency call, pay by UPI QR (from another phone), check again. */
 class LockActivity : Activity() {
+    companion object {
+        /** True while the lock screen is in front. Re-starting it then crashes Samsung SystemUI (One UI 8). */
+        @Volatile var showing = false
+    }
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) = refresh()
     }
@@ -137,6 +142,7 @@ class LockActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        showing = true
         val f = IntentFilter(Enforcer.ACTION_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, RECEIVER_NOT_EXPORTED) else registerReceiver(receiver, f)
         refresh()
@@ -144,6 +150,7 @@ class LockActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        showing = false
         runCatching { unregisterReceiver(receiver) }
     }
 
@@ -167,7 +174,7 @@ class LockActivity : Activity() {
         val header = Ui.column(this, 20).apply {
             setBackgroundColor(Ui.BRAND); gravity = Gravity.CENTER_HORIZONTAL
         }
-        header.addView(ImageView(this).apply { setImageResource(R.drawable.ic_lock) })
+        header.addView(Ui.brandLogo(this))
         header.addView(Ui.text(this, getString(R.string.locked_title), 26f, 0xFFFFFFFF.toInt(), bold = true, center = true))
         header.addView(Ui.text(this, getString(R.string.locked_sub), 16f, 0xFFFFFFFF.toInt(), center = true))
         col.addView(header)
@@ -242,7 +249,7 @@ class WarningActivity : Activity() {
         super.onCreate(savedInstanceState)
         val st = Prefs(this).state() ?: return finish()
         val col = Ui.column(this, 24)
-        col.addView(ImageView(this).apply { setImageResource(R.drawable.ic_lock) })
+        col.addView(Ui.brandLogo(this))
         col.addView(Ui.text(this, getString(R.string.warning_title), 24f, Ui.BRAND, bold = true))
         col.addView(Ui.text(this, st.message.ifBlank { getString(R.string.warning_body) }, 17f))
         if (st.dueAmount > 0) col.addView(Ui.text(this, getString(R.string.due_amount, Ui.rupees(st.dueAmount)), 22f, bold = true))
@@ -260,13 +267,15 @@ class WarningActivity : Activity() {
 
 /** App icon screen: what this is, the next EMI, and (after payoff) a button to remove the app. */
 class StatusActivity : Activity() {
-    companion object { const val EXTRA_RELEASED = "released" }
+    companion object { const val EXTRA_RELEASED = "released"; private var lastOpenSync = 0L }
 
     override fun onResume() {
         super.onResume()
+        // Opening the app is a sync (throttled: not more than once every 30 s).
+        if (System.currentTimeMillis() - lastOpenSync > 30_000) { lastOpenSync = System.currentTimeMillis(); Syncer.syncNow(this, "open") }
         val prefs = Prefs(this)
         val col = Ui.column(this, 24)
-        col.addView(ImageView(this).apply { setImageResource(R.drawable.ic_lock) })
+        col.addView(Ui.brandLogo(this))
         col.addView(Ui.text(this, getString(R.string.app_name), 24f, bold = true))
         val st = prefs.state()
         when {

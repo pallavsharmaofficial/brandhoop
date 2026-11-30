@@ -24,8 +24,18 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
             Syncer.addEvent(ctx, "boot")
             Syncer.schedule(ctx)
-            Syncer.syncNow(ctx, "boot")
+            val pending = goAsync()
+            Syncer.syncNow(ctx, "boot") { pending.finish() }
         }
+    }
+}
+
+/** Fallback heartbeat (inexact alarm every 15 min), independent of WorkManager. */
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        Syncer.scheduleAlarm(ctx, force = true)
+        val pending = goAsync()
+        Syncer.syncNow(ctx, "periodic") { pending.finish() }
     }
 }
 

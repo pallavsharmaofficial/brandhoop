@@ -23,6 +23,19 @@ internal object Ui {
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
+    /** BrandHoop logo, full width, shown at the top of every HoopLock screen. */
+    fun brandLogo(ctx: Context): android.widget.ImageView = android.widget.ImageView(ctx).apply {
+        setImageResource(`in`.hooplock.agent.R.drawable.brand_logo)
+        adjustViewBounds = true
+        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        val h = (72 * ctx.resources.displayMetrics.density).toInt()
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, h).apply { bottomMargin = h / 4 }
+        contentDescription = "BrandHoop"
+        setBackgroundResource(`in`.hooplock.agent.R.drawable.logo_badge)
+        val pad = h / 8
+        setPadding(pad, pad, pad, pad)
+    }
+
     fun column(ctx: Context, padding: Int = 20): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(ctx, padding), dp(ctx, padding), dp(ctx, padding), dp(ctx, padding))

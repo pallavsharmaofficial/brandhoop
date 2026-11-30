@@ -27,13 +27,14 @@ class Policy(private val ctx: Context) {
     private val baseRestrictions = listOf(
         UserManager.DISALLOW_FACTORY_RESET,
         UserManager.DISALLOW_SAFE_BOOT,
-        UserManager.DISALLOW_DEBUGGING_FEATURES,
         UserManager.DISALLOW_ADD_USER,
         UserManager.DISALLOW_USB_FILE_TRANSFER,
         UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA,
         // the no-contact safety rule depends on a true clock
         UserManager.DISALLOW_CONFIG_DATE_TIME,
-    )
+    ) + if (`in`.hooplock.agent.BuildConfig.ALLOW_ADB) emptyList()
+        // Test builds (-PhoopTest) keep adb so logcat works while testing; sale builds block it.
+        else listOf(UserManager.DISALLOW_DEBUGGING_FEATURES)
 
     private val runtimePermissions = buildList {
         add(Manifest.permission.ACCESS_FINE_LOCATION)

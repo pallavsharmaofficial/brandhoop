@@ -27,7 +27,7 @@
     <application
         android:name=".HoopApp"
         android:allowBackup="false"
-        android:icon="@drawable/ic_lock"
+        android:icon="@drawable/brand_mark"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.HoopLock"
@@ -69,6 +69,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- USB setup over adb. EnrollActivity needs BIND_DEVICE_ADMIN (only the setup wizard holds it),
+             so `am start` from adb shell is refused. This alias has no permission; EnrollActivity only
+             accepts server/token when the app is already Device Owner and not yet enrolled.
+             Command: see the comment at the top of EnrollActivity.onCreate (Screens.kt). -->
+        <activity-alias
+            android:name=".ui.UsbSetup"
+            android:exported="true"
+            android:targetActivity=".ui.EnrollActivity" />
 
         <activity
             android:name=".ui.LockActivity"
@@ -113,6 +121,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".sync.AlarmReceiver" android:exported="false" />
         <receiver android:name=".sync.OutgoingCallGuard" android:exported="true">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.NEW_OUTGOING_CALL" />

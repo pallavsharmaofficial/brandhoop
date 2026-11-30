@@ -24,21 +24,9 @@ The phone only installs the agent if its signing certificate matches the QR chec
 installed agent can only be **updated** with the same key. Lose the key = enrolled phones can never
 get updates.
 
-- The current APK in `agent-dist/` is signed with a **pilot key**, kept as Railway variables
-  `AGENT_KEYSTORE_B64` and `AGENT_KEYSTORE_PASSWORD` in the hooplock project. Use it for test phones.
-- Before real customers: generate your own production key on your computer and keep two offline copies:
-
-```bash
-keytool -genkeypair -keystore hooplock-release.jks -alias hooplock -keyalg RSA -keysize 3072 -validity 10000
-```
-
-  Put `keystore.properties` next to `agent-android/` (see `app/build.gradle.kts`), run
-  `./gradlew assembleRelease`, copy the APK to `agent-dist/hooplock-agent.apk`, and set
-  `AGENT_SIGNATURE_CHECKSUM` to the output of:
-
-```bash
-apksigner verify --print-certs hooplock-agent.apk | grep SHA-256 | awk '{print $NF}' | xxd -r -p | base64 | tr '+/' '-_' | tr -d '='
-```
+- The APK in `agent-dist/` is signed with the production key `hooplock-release.jks`
+  (kept outside git; see KEY-INFO.txt, two offline copies). Its QR checksum is
+  `yX2RBYc2wS6WHuSHBgmIHJNz1J3QSrScV4_Sdu-fRhA`. To build: see `GO-LIVE.md` → "Updating the locker app".
 
 - Register the package `in.hooplock.agent` and this key in the Android Developer Console
   (developer verification, required for sideloaded apps in 2027).
