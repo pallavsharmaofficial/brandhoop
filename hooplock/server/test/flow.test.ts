@@ -62,6 +62,16 @@ describe('HoopLock end to end', () => {
     staffToken = (await call('POST', '/api/auth/login', undefined, { phone: '9000000003', password: 'staff-pass-1' })).body.token;
   });
 
+  it('lets the website on another domain use every method (CORS)', async () => {
+    for (const method of ['PATCH', 'PUT', 'POST']) {
+      const r = await app.inject({ method: 'OPTIONS', url: '/api/merchant', headers: {
+        origin: 'https://pallavsharmaofficial.github.io', 'access-control-request-method': method, 'access-control-request-headers': 'authorization,content-type,x-merchant-id' } });
+      expect(r.statusCode).toBe(204);
+      expect(String(r.headers['access-control-allow-methods'])).toContain(method);
+      expect(r.headers['access-control-allow-origin']).toBe('https://pallavsharmaofficial.github.io');
+    }
+  });
+
   it('keeps shops apart', async () => {
     const other = await call('POST', '/api/admin/merchants', adminToken, { name: 'Other', phone: '9000000100', ownerPassword: 'other-pass-1' });
     const o = await call('POST', '/api/auth/login', undefined, { phone: '9000000100', password: 'other-pass-1' });

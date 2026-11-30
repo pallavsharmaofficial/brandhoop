@@ -29,7 +29,7 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
     try { done(null, JSON.parse(body as string)); } catch (e) { (e as any).statusCode = 400; done(e as Error, undefined); }
   });
 
-  await app.register(cors, { origin: true, credentials: false });
+  await app.register(cors, { origin: true, credentials: false, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], maxAge: 86400 });
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
 
   app.setErrorHandler((err: any, req, reply) => {
