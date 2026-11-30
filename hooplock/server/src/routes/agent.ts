@@ -87,11 +87,11 @@ export async function agentRoutes(app: FastifyInstance) {
     await q(
       `update devices set last_seen_at = now(), reported_state = $2, battery = coalesce($3, battery),
          fcm_token = coalesce($4, fcm_token), agent_version = coalesce($5, agent_version), os_version = coalesce($6, os_version),
-         sim1_operator = coalesce($7, sim1_operator), sim2_number = coalesce($8, sim2_number), sim2_operator = coalesce($9, sim2_operator),
+         sim1_operator = coalesce($7, sim1_operator), sim1_number = coalesce(nullif($10,''), sim1_number), sim2_number = coalesce($8, sim2_number), sim2_operator = coalesce($9, sim2_operator),
          status = case when status = 'removed' then 'active' else status end
        where id = $1`,
       [dev.id, b.appliedState, b.battery ?? null, b.fcmToken ?? null, b.agentVersion ?? null, b.osVersion ?? null,
-        sim1?.operator ?? null, sim2?.number ?? null, sim2?.operator ?? null]);
+        sim1?.operator ?? null, sim2?.number ?? null, sim2?.operator ?? null, sim1?.number ?? '']);
     for (const e of b.events) {
       await q('insert into device_events(device_id, type, data, created_at) values ($1,$2,$3, coalesce(to_timestamp($4), now()))',
         [dev.id, e.type, JSON.stringify(e.data), e.at ?? null]);

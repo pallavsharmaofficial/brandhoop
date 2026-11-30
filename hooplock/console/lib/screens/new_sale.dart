@@ -105,7 +105,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
           Expanded(child: TextFormField(controller: name, validator: _req, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Customer name'))),
         ]),
         const SizedBox(height: 12),
-        TextFormField(controller: mobile, validator: _mobile, keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'Mobile (SIM in this phone)', counterText: '')),
+        TextFormField(controller: mobile, validator: _mobile, keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'Customer mobile number', helperText: 'For reminders and calls. The phone can be set up without a SIM.', counterText: '')),
         const SizedBox(height: 12),
         TextFormField(controller: alt, validator: (v) => (v ?? '').isEmpty ? null : _mobile(v), keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'Alternate mobile (family)', counterText: '')),
         const SizedBox(height: 12),
