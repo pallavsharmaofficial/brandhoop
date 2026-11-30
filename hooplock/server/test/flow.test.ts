@@ -181,13 +181,13 @@ describe('HoopLock end to end', () => {
   });
 
   it('scheduler warns, then restricts, after the configured overdue days', async () => {
-    const future = addMonths(todayIST(), 1); // next EMI (seq 3, due today) will be overdue by ~30 days
-    const r1 = await runDaily(undefined, future);
+    const due = (await call('GET', `/api/devices/${deviceId}`, ownerToken)).body.summary.nextDueDate as string;
+    const plus = (n: number) => { const t = new Date(due + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+    const r1 = await runDaily(undefined, plus(3)); // 3 days overdue: warning + reminder
     expect(r1.steps).toBe(1);
     let d = await call('GET', `/api/devices/${deviceId}`, ownerToken);
-    expect(['warning', 'restricted']).toContain(d.body.lockState);
-    const later = addMonths(todayIST(), 2);
-    await runDaily(undefined, later);
+    expect(d.body.lockState).toBe('warning');
+    await runDaily(undefined, plus(30)); // 30 days overdue: restricted
     d = await call('GET', `/api/devices/${deviceId}`, ownerToken);
     expect(d.body.lockState).toBe('restricted');
     const rem = await call('GET', `/api/devices/${deviceId}/reminders`, ownerToken);
