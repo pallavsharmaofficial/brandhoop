@@ -19,8 +19,8 @@ android {
         applicationId = "in.hooplock.agent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 8
+        versionName = "1.0.7"
         // ./gradlew assembleRelease -PhoopTest  -> test build that keeps adb (never sell one)
         buildConfigField("boolean", "ALLOW_ADB", if (project.hasProperty("hoopTest")) "true" else "false")
     }
@@ -32,6 +32,10 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                // v1 (JAR) + v2. With minSdk 26 AGP signs v2 only; the setup wizard's QR install check
+                // is more reliable with a v1 signature present. Same certificate, so the QR checksum is unchanged.
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }

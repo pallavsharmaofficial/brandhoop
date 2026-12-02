@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { config } from '../config.js';
 import { one, q, type Db, pool } from '../db.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
@@ -156,11 +159,36 @@ export async function issueEnrollment(deviceId: string, merchantId: string, opts
   return { token, expiresAt: expiresAt.toISOString(), qr: provisioningPayload(token, opts) };
 }
 
+/**
+ * base64url SHA-256 of the APK file this server hands out (cached by size + mtime). Put in the QR as
+ * PACKAGE_CHECKSUM, so the setup wizard can verify the download without parsing its signature block
+ * (QR setup failed with "Something went wrong" on Samsung and Oppo with a signature checksum alone).
+ * Empty when the APK is hosted elsewhere (AGENT_APK_URL not under PUBLIC_URL) or not on disk.
+ */
+let apkHashCache: { key: string; hash: string } | null = null;
+export function servedApkChecksum(): string {
+  const url = config.agentApkUrl || `${config.publicUrl}/agent/hooplock-agent.apk`;
+  if (!config.agentDir || !url.startsWith(`${config.publicUrl}/agent/`)) return '';
+  try {
+    const file = path.join(path.resolve(config.agentDir), url.slice(`${config.publicUrl}/agent/`.length));
+    const st = statSync(file);
+    const key = `${file}:${st.size}:${st.mtimeMs}`;
+    if (apkHashCache?.key !== key) {
+      apkHashCache = { key, hash: createHash('sha256').update(readFileSync(file)).digest('base64url') };
+    }
+    return apkHashCache.hash;
+  } catch {
+    return '';
+  }
+}
+
 export function provisioningPayload(token: string, opts: { wifiSsid?: string; wifiPassword?: string } = {}) {
+  const apkChecksum = servedApkChecksum();
   const p: Record<string, unknown> = {
     'android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME': config.agentComponent,
     'android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION': config.agentApkUrl || `${config.publicUrl}/agent/hooplock-agent.apk`,
     'android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM': config.agentSignatureChecksum,
+    ...(apkChecksum ? { 'android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM': apkChecksum } : {}),
     'android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED': true,
     'android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE': { server: config.publicUrl, token },
   };
