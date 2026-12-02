@@ -60,6 +60,7 @@ object Syncer {
         if (!prefs.enrolled) {
             if (prefs.enrollToken.isEmpty()) return
             enroll(ctx)
+            `in`.hooplock.agent.core.Diag.step(ctx, "enrolled", JSONObject().put("reason", reason))
         }
         Enforcer.enforce(ctx) // keep enforcing offline (no-contact rule) even if the network call fails
         val api = Api(prefs)
@@ -174,7 +175,10 @@ object Syncer {
         val app = ctx.applicationContext
         Thread {
             val ok = runCatching { synchronized(syncLock) { sync(app, reason) } }
-                .onFailure { Log.w(TAG, "direct sync failed: ${it.message}") }.isSuccess
+                .onFailure {
+                    Log.w(TAG, "direct sync failed: ${it.message}")
+                    if (!Prefs(app).enrolled) `in`.hooplock.agent.core.Diag.step(app, "sync_failed", JSONObject().put("reason", reason).put("error", it.toString()))
+                }.isSuccess
             if (!ok) runCatching { enqueueSync(app, reason) }
             onDone?.let { runCatching(it) }
         }.start()

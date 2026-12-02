@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
 import `in`.hooplock.agent.R
+import `in`.hooplock.agent.core.Diag
 import `in`.hooplock.agent.core.Enforcer
 import `in`.hooplock.agent.core.LockLevel
 import `in`.hooplock.agent.core.Prefs
@@ -19,15 +20,17 @@ import `in`.hooplock.agent.ui.LockActivity
 class HoopAdminReceiver : DeviceAdminReceiver() {
 
     override fun onEnabled(context: Context, intent: Intent) {
-        Syncer.schedule(context)
+        Diag.step(context, "admin_enabled")
+        runCatching { Syncer.schedule(context) }
     }
 
     /** Android 9 and older finish QR provisioning here (no compliance screen in setup wizard). */
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
-        val extras = extrasOf(intent)
-        if (extras != null) saveExtras(context, extras)
-        Enforcer.enforce(context)
-        Syncer.schedule(context)
+        val extras = runCatching { extrasOf(intent) }.getOrNull()
+        if (extras != null) runCatching { saveExtras(context, extras) }
+        Diag.step(context, "provisioning_complete", Diag.describe(intent))
+        runCatching { Enforcer.enforce(context) }
+        runCatching { Syncer.schedule(context) }
         if (Build.VERSION.SDK_INT < 29 && !Prefs(context).enrolled) {
             context.startActivity(Intent(context, EnrollActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
@@ -83,5 +86,7 @@ class ProvisioningModeActivity : Activity() {
         }
         setResult(RESULT_OK, result)
         finish()
+        // After the result is set: report what the setup wizard offered (allowed modes etc.).
+        Diag.step(this, "get_provisioning_mode", Diag.describe(intent))
     }
 }

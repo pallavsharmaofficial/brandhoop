@@ -19,8 +19,8 @@ android {
         applicationId = "in.hooplock.agent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.0.8"
         // ./gradlew assembleRelease -PhoopTest  -> test build that keeps adb (never sell one)
         buildConfigField("boolean", "ALLOW_ADB", if (project.hasProperty("hoopTest")) "true" else "false")
     }

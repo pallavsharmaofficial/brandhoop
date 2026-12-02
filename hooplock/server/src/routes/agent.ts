@@ -71,6 +71,24 @@ export async function agentRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  /**
+   * Setup breadcrumbs from the locker app (QR setup runs before debugging can be on, so this is how we
+   * see where it fails). No auth: it only writes to the server log. Read with:
+   *   grep '"agent diag"' server.log
+   */
+  app.post('/agent/v1/diag', { bodyLimit: 64 * 1024, config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({
+      brand: z.string().max(40).default(''), manufacturer: z.string().max(40).default(''), model: z.string().max(60).default(''),
+      sdk: z.number().int().default(0), release: z.string().max(20).default(''), agent: z.string().max(20).default(''),
+      token: z.string().max(10).default(''),
+      events: z.array(z.object({ step: z.string().max(40), at: z.number(), setupDone: z.boolean().optional(), data: z.record(z.unknown()).default({}) })).max(40),
+    }).parse(req.body);
+    for (const e of b.events) {
+      req.log.warn({ diag: { phone: `${b.manufacturer} ${b.model} (Android ${b.release}, sdk ${b.sdk})`, agent: b.agent, token: b.token, ...e, at: new Date(e.at).toISOString() } }, 'agent diag');
+    }
+    return { ok: true };
+  });
+
   /** Heartbeat: phone reports status, gets its signed state and any notices. */
   app.post('/agent/v1/sync', async (req) => {
     const dev = await requireDevice(req);

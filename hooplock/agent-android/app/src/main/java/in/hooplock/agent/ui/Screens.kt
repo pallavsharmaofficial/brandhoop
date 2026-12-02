@@ -17,6 +17,7 @@ import `in`.hooplock.agent.R
 import `in`.hooplock.agent.admin.HoopAdminReceiver
 import `in`.hooplock.agent.core.AgentState
 import `in`.hooplock.agent.core.Api
+import `in`.hooplock.agent.core.Diag
 import `in`.hooplock.agent.core.Enforcer
 import `in`.hooplock.agent.core.LockLevel
 import `in`.hooplock.agent.core.Policy
@@ -42,17 +43,24 @@ class EnrollActivity : Activity() {
                 prefs.server = server; prefs.enrollToken = token
             }
         }
-        runCatching { Policy(this).applyBase() }
-        runCatching { Syncer.schedule(this) }
-        // Inside Android's setup wizard: never block or fail it. Hand control back at once; the phone is
-        // already protected (Device Owner). Registration runs in the background right after, and the
-        // agreement screen opens as soon as it is done.
+        // Inside Android's setup wizard: never block or fail it. Hand control back first; the phone is
+        // already Device Owner. Policies and registration run on a thread right after, and the
+        // agreement screen opens as soon as registration is done.
         if (intent?.action == android.app.admin.DevicePolicyManager.ACTION_ADMIN_POLICY_COMPLIANCE) {
-            runCatching { Syncer.syncNow(this, "provisioned") }
             setResult(RESULT_OK)
             finish()
+            val app = applicationContext
+            Diag.step(app, "policy_compliance", Diag.describe(intent))
+            Thread {
+                runCatching { Policy(app).applyBase() }.onFailure { Diag.step(app, "apply_base_failed", org.json.JSONObject().put("error", it.toString())) }
+                runCatching { Syncer.schedule(app) }
+                runCatching { Syncer.syncNow(app, "provisioned") }
+            }.start()
             return
         }
+        Diag.step(this, "enroll_screen", Diag.describe(intent))
+        runCatching { Policy(this).applyBase() }
+        runCatching { Syncer.schedule(this) }
         if (prefs.enrolled) showConsent() else connect()
     }
 
@@ -64,6 +72,7 @@ class EnrollActivity : Activity() {
         setContentView(col)
         Thread {
             val err = runCatching { Syncer.enroll(this) }.exceptionOrNull()
+            Diag.step(this, if (err == null) "enrolled" else "enroll_failed", org.json.JSONObject().put("error", err?.toString() ?: ""))
             runOnUiThread { if (err == null) showConsent() else showError(err.message) }
         }.start()
     }
