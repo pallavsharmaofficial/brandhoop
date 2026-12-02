@@ -84,9 +84,10 @@ class ProvisioningModeActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 29) {
             result.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_MODE, DevicePolicyManager.PROVISIONING_MODE_FULLY_MANAGED_DEVICE)
         }
+        // Report what the setup wizard offered (allowed modes etc.) before handing back: a new app can
+        // lose network as soon as it leaves the foreground.
+        Diag.stepAndWait(this, "get_provisioning_mode", Diag.describe(intent))
         setResult(RESULT_OK, result)
         finish()
-        // After the result is set: report what the setup wizard offered (allowed modes etc.).
-        Diag.step(this, "get_provisioning_mode", Diag.describe(intent))
     }
 }

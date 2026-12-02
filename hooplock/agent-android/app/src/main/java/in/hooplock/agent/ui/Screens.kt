@@ -47,10 +47,10 @@ class EnrollActivity : Activity() {
         // already Device Owner. Policies and registration run on a thread right after, and the
         // agreement screen opens as soon as registration is done.
         if (intent?.action == android.app.admin.DevicePolicyManager.ACTION_ADMIN_POLICY_COMPLIANCE) {
+            val app = applicationContext
+            Diag.stepAndWait(app, "policy_compliance", Diag.describe(intent))
             setResult(RESULT_OK)
             finish()
-            val app = applicationContext
-            Diag.step(app, "policy_compliance", Diag.describe(intent))
             Thread {
                 runCatching { Policy(app).applyBase() }.onFailure { Diag.step(app, "apply_base_failed", org.json.JSONObject().put("error", it.toString())) }
                 runCatching { Syncer.schedule(app) }

@@ -36,6 +36,21 @@ object Diag {
         Thread { flush(app) }.start()
     }
 
+    /** Records a step and waits up to [waitMs] for it to reach the server (call before finish()). */
+    fun stepAndWait(ctx: Context, step: String, data: JSONObject = JSONObject(), waitMs: Long = 3000) {
+        val app = ctx.applicationContext ?: ctx
+        runCatching {
+            val prefs = Prefs(app)
+            if (prefs.enrolled) return
+            val e = JSONObject().put("step", step).put("at", System.currentTimeMillis())
+                .put("setupDone", setupDone(app)).put("data", data)
+            Log.i("HoopLock", "diag $step $data")
+            save(app, queue(app).put(e))
+            val t = Thread { flush(app) }
+            t.start(); t.join(waitMs)
+        }
+    }
+
     /** Synchronous variant for the crash handler (the process dies right after). */
     fun crash(ctx: Context, t: Throwable) {
         runCatching {
@@ -47,7 +62,7 @@ object Diag {
     @Synchronized
     fun flush(ctx: Context) {
         runCatching {
-            val server = Prefs(ctx).server.trimEnd('/')
+            val server = Prefs(ctx).server.trimEnd('/').ifEmpty { BuildConfig.DIAG_URL.trimEnd('/') }
             if (!server.startsWith("https://")) return
             val q = queue(ctx)
             if (q.length() == 0) return
