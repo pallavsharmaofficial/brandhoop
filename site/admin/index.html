@@ -106,7 +106,7 @@
   </section>
 
   <section>
-    <h2>दिवाली / ऑफ़र <small>Offers shown on the home screen</small></h2>
+    <h2>ऑफ़र <small>Offers shown on the home screen</small></h2>
     <div id="offers"></div>
     <button class="alt" id="addOffer">+ नया ऑफ़र</button>
   </section>
@@ -690,7 +690,7 @@ $('dzOfferBtn').onclick = async () => {
   await drawStudio(); const url = $('dz').toDataURL('image/jpeg', 0.86), name = `offer-${slug($('dzHead').value || 'design')}-${Date.now().toString(36)}${rid()}.jpg`;
   pending.set(name, { b64: url.split(',')[1], dataUrl: url, dir: GAL_DIR });
   shop.offers.unshift({ id: 'offer-' + Date.now().toString(36), kind: 'banner', title: { en: $('dzHead').value.trim() || 'Offer', hi: '' }, subtitle: { en: $('dzSub').value.trim(), hi: '' }, colorSeed: 0, active: true, imageUrl: RAW + GAL_DIR + '/' + name });
-  renderOffers(); renderRaw(); markDirty(); say('ऑफ़र बन गया (ऊपर “दिवाली / ऑफ़र” में देखें)। “प्रकाशित करें” दबाएँ।', 'ok');
+  renderOffers(); renderRaw(); markDirty(); say('ऑफ़र बन गया (ऊपर “ऑफ़र” में देखें)। “प्रकाशित करें” दबाएँ।', 'ok');
 };
 function readBrand() { const b = { primary: $('bPrimary').value, accent: $('bAccent').value }; const hi = $('bTagHi').value.trim(), en = $('bTagEn').value.trim(); if (hi || en) b.tagline = { hi, en }; shop.brand = b; }
 for (const id of ['bPrimary', 'bAccent', 'bTagHi', 'bTagEn']) $(id).addEventListener('input', () => { readBrand(); renderRaw(); markDirty(); studioQueue(); });

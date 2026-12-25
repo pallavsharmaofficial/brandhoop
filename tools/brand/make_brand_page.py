@@ -20,6 +20,14 @@ PRINT += [('Auto-rickshaw poster 1: नया फ़ोन (3x2 ft)', 'rickshaw-
           ('Counter card: Accessories', 'cards/counter-card-accessories-trim-300dpi.png', 'cards/counter-card-accessories-bleed.pdf'), ('Counter card: Google Maps', 'cards/counter-card-google-trim-300dpi.png', 'cards/counter-card-google-bleed.pdf')]
 PRINT += [(f'Rate card {b} {i}', f'price-cards/price-card-{b.lower()}-{i}.png', '') for b, n in (('vivo', 4), ('OPPO', 3), ('realme', 1)) for i in range(1, n + 1)]
 
+PRESS = [('3×3 ft square poster: नया फ़ोन + गिफ़्ट + रास्ते का QR', 'square-poster-new-phone-gifts-route-qr-914x914mm-3x3ft-CMYK-vector.pdf', 'square-poster-new-phone-gifts-route-qr-3x3ft-with-10mm-bleed-CMYK-vector.pdf'),
+         ('3×2 ft auto poster: नया फ़ोन + गिफ़्ट + रास्ते का QR', 'auto-poster-new-phone-gifts-route-qr-914x610mm-3x2ft-CMYK-vector.pdf', 'auto-poster-new-phone-gifts-route-qr-3x2ft-with-10mm-bleed-CMYK-vector.pdf'),
+         ('3×2 ft auto poster 1: नया फ़ोन', 'rickshaw-poster-1-new-phone-914x610mm-CMYK-vector.pdf', 'rickshaw-poster-1-new-phone-with-10mm-bleed-CMYK-vector.pdf'),
+         ('3×2 ft auto poster 2: फ़ोन धीमा?', 'rickshaw-poster-2-slow-phone-914x610mm-CMYK-vector.pdf', 'rickshaw-poster-2-slow-phone-with-10mm-bleed-CMYK-vector.pdf'),
+         ('Visiting card (3.5 x 2 in)', 'brandhoop-visiting-card-CMYK-vector-trim.pdf', 'brandhoop-visiting-card-CMYK-vector-bleed-3mm.pdf'),
+         ('Visiting cards, A4 sheet, 10 per page', 'brandhoop-visiting-card-A4-sheet-10-up-CMYK-vector.pdf', '')]
+press = ''.join(f'<figure class="pr press"><figcaption style="flex-direction:column"><b>{n}</b><span style="white-space:normal"><a href="print/vector/{a}">PDF: exact size</a>' + (f' · <a href="print/vector/{b}">PDF: with bleed</a>' if b else '') + '</span></figcaption></figure>' for n, a, b in PRESS)
+
 COLORS = [('Navy', '#1F2744'), ('Navy 2', '#2B3558'), ('Slate', '#566170'), ('Slate light', '#8B94A0'), ('Orange', '#D8662A'), ('Orange light', '#F08A45'), ('Orange dark', '#A9481C'), ('Paper', '#F6F6F6')]
 
 def esc(s): return html.escape(s)
@@ -52,7 +60,8 @@ figcaption {{ padding:10px 14px 12px; display:flex; justify-content:space-betwee
 <h2>Logos</h2><div class="grid">{cards}</div>
 <h2>Colours</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">{cols}</div>
 <p style="margin-top:12px">Type: Montserrat for names and headings, Noto Sans Devanagari for Hindi.</p>
-<h2>Print and social files</h2><div class="grid">{pr}</div>
+<h2>Print-shop files (CMYK, ready for press)</h2><p>Give these to the printer. They are true CMYK vector PDFs with all text turned into outlines, so no fonts are needed and they open on any shop computer. “With bleed” files carry 10 mm bleed (posters) or 3 mm (cards) with the trim box set. If a shop still cannot open one, send the exact-size file.</p><div class="grid">{press}</div>
+<h2>Print and social files</h2><p>The PDFs below are RGB, meant for an office or A4 printer, or for social media. For a print shop use the CMYK files above.</p><div class="grid">{pr}</div>
 <h2>Using the logo</h2><ul class="rules"><li>Use the full-colour logo on light grey or white, the “on dark” logo on navy or photos with a dark overlay.</li><li>Use the one-colour or white version when printing in a single colour, on stamps, or on bills.</li><li>Leave clear space around the logo at least the height of the “B” bowl. Do not stretch, recolour or add shadows.</li><li>The business card, poster, board and letterhead carry the shop address and phone. If the address or phone changes, ask Claude to regenerate them, or use the Design Studio in the admin panel.</li></ul>
 </div></body></html>'''
 (B / 'index.html').write_text(doc, encoding='utf-8')
