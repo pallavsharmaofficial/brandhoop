@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/permissions.dart';
 import 'env.dart';
+import '../features/owner/owner_home_screen.dart';
+import '../features/owner/playbook_screen.dart';
+import '../features/owner/reminder_settings_screen.dart';
 import '../features/account/account_screen.dart';
 import '../features/account/profile_screens.dart';
 import '../features/admin/admin_orders_screen.dart';
@@ -211,6 +214,10 @@ GoRouter buildRouter({required SessionCubit session, required SettingsCubit sett
           StatefulShellBranch(routes: <RouteBase>[GoRoute(path: Routes.adminMore, builder: (_, _) => const MoreScreen())]),
         ],
       ),
+      // ---- Owner tools -----------------------------------------------------
+      GoRoute(path: Routes.owner, builder: (_, _) => const OwnerHomeScreen()),
+      GoRoute(path: Routes.ownerPlaybook, builder: (_, _) => const PlaybookScreen()),
+      GoRoute(path: Routes.ownerReminders, builder: (_, _) => const ReminderSettingsScreen()),
       GoRoute(path: Routes.adminPos, builder: (_, _) => const PosScreen()),
       GoRoute(path: Routes.adminEmi, builder: (_, _) => const EmiDeskScreen()),
       GoRoute(path: Routes.adminRepairs, builder: (_, _) => const RepairsDeskScreen()),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,7 @@ import 'data/repositories.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/payment_gateway.dart';
+import 'services/reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,8 +37,16 @@ Future<void> main() async {
   if (AppEnv.demo) unawaited(services.orders.expireStale());
   if (AppEnv.demo) unawaited(services.emi.runAutopay());
 
-  runApp(BrandhoopApp(
-    services: services,
-    prefs: prefs,
+  // Owner reminders: scheduled again on every start so the tips stay fresh and
+  // the times survive a phone restart.
+  final ReminderService reminders = ReminderService(prefs);
+  unawaited(reminders.reschedule(hindi: (prefs.getString('bh.lang') ?? 'hi') == 'hi'));
+
+  runApp(RepositoryProvider<ReminderService>.value(
+    value: reminders,
+    child: BrandhoopApp(
+      services: services,
+      prefs: prefs,
+    ),
   ));
 }

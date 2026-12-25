@@ -40,6 +40,11 @@ class Routes {
     return Uri(path: shop, queryParameters: p.isEmpty ? null : p).toString();
   }
 
+  // Owner tools (the shop owner's own phone)
+  static const String owner = '/owner';
+  static const String ownerPlaybook = '/owner/playbook';
+  static const String ownerReminders = '/owner/reminders';
+
   // Admin
   static const String adminDashboard = '/admin/dashboard';
   static const String adminOrders = '/admin/orders';

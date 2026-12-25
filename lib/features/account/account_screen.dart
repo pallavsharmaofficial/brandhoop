@@ -187,12 +187,7 @@ class AccountScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Center(
-              child: Text(
-                '${context.tr.appName} 0.1.0${AppEnv.demo ? ' · ${context.tr.demoMode}' : ''}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
+            const _VersionLine(),
           ],
         ),
       ),
@@ -209,4 +204,39 @@ class AccountScreen extends StatelessWidget {
   void _refer(BuildContext context, AppUser u, StoreSettings store) {
     Launch.shareText(context.tr.referShareText(u.referralCode, formatRupees(store.referralBonusCoins), store.name.of(context.lang)));
   }
+}
+
+/// The version line doubles as the owner's door: tap it seven times. Customers
+/// never see an owner button, and the owner tools hold nothing private until
+/// the owner signs in.
+class _VersionLine extends StatefulWidget {
+  const _VersionLine();
+
+  @override
+  State<_VersionLine> createState() => _VersionLineState();
+}
+
+class _VersionLineState extends State<_VersionLine> {
+  int _taps = 0;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            _taps++;
+            if (_taps >= 7) {
+              _taps = 0;
+              context.push(Routes.owner);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              '${context.tr.appName} 0.1.0${AppEnv.demo ? ' · ${context.tr.demoMode}' : ''}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ),
+      );
 }
