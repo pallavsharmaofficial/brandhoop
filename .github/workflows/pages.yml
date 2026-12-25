@@ -112,7 +112,8 @@ jobs:
           echo "versionName=0.1.${{ github.run_number }}" >> out/build.txt
       - name: APK size
         if: steps.built.outputs.cache-hit != 'true'
-        run: ls -l out/brandhoop.apk | awk '{printf "APK size: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          ls -l out/brandhoop.apk | awk '{printf "APK size: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Signing fingerprints (add these to Firebase, see docs/OWNER_APP.md)
         if: steps.built.outputs.cache-hit != 'true'
         run: |
