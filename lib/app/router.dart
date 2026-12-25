@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../core/permissions.dart';
 import 'env.dart';
 import '../features/owner/owner_home_screen.dart';
+import '../features/owner/owner_inbox_screen.dart';
+import '../features/owner/owner_login_screen.dart';
 import '../features/owner/playbook_screen.dart';
 import '../features/owner/reminder_settings_screen.dart';
 import '../features/account/account_screen.dart';
@@ -217,6 +219,8 @@ GoRouter buildRouter({required SessionCubit session, required SettingsCubit sett
       // ---- Owner tools -----------------------------------------------------
       GoRoute(path: Routes.owner, builder: (_, _) => const OwnerHomeScreen()),
       GoRoute(path: Routes.ownerPlaybook, builder: (_, _) => const PlaybookScreen()),
+      GoRoute(path: Routes.ownerLogin, builder: (_, _) => const OwnerLoginScreen()),
+      GoRoute(path: Routes.ownerInbox, builder: (_, _) => const OwnerInboxScreen()),
       GoRoute(path: Routes.ownerReminders, builder: (_, _) => const ReminderSettingsScreen()),
       GoRoute(path: Routes.adminPos, builder: (_, _) => const PosScreen()),
       GoRoute(path: Routes.adminEmi, builder: (_, _) => const EmiDeskScreen()),

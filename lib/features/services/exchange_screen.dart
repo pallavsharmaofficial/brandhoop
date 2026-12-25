@@ -1,3 +1,4 @@
+import '../../services/shop_inbox.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/env.dart';
@@ -158,6 +159,7 @@ class _ExchangeScreenState extends State<ExchangeScreen> {
       return sendToShop(
         context,
         context.tr.liveExchangeMsg(shop, device.isEmpty ? '-' : device, '${formatRupees(e.low)} - ${formatRupees(e.high)}'),
+        kind: EnquiryKind.exchange,
       );
     }
     final AppServices services = context.read<AppServices>();

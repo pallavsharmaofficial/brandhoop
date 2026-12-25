@@ -1,0 +1,6 @@
+{
+  "name": "brandhoop-rules-tests",
+  "private": true,
+  "scripts": { "test": "firebase emulators:exec --config ../../firebase.json --project brandhoop-test --only firestore \"node rules.test.cjs\"" },
+  "devDependencies": { "firebase-tools": "^14.0.0", "@firebase/rules-unit-testing": "^4.0.1", "firebase": "^11.0.0" }
+}

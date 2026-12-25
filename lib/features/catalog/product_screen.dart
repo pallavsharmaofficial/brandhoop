@@ -1,3 +1,4 @@
+import '../../services/shop_inbox.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -408,7 +409,7 @@ class _ProductScreenState extends State<ProductScreen> {
   Future<void> _enquire(BuildContext context, Product p, ProductVariant v, StoreSettings store) async {
     final String lang = context.lang;
     final String msg = context.tr.enquiryText(p.name.of(lang), v.label, formatRupees(v.price));
-    if (AppEnv.live) return sendToShop(context, msg);
+    if (AppEnv.live) return sendToShop(context, msg, kind: EnquiryKind.product);
     final SessionState session = context.read<SessionCubit>().state;
     final AppServices services = context.read<AppServices>();
     final String ok = context.tr.weWillCallYou;

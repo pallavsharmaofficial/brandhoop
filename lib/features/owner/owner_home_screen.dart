@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../services/owner_session.dart';
+import '../../services/shop_inbox.dart';
 import '../../state/data_cubits.dart';
 import '../../l10n/l10n.dart';
 import '../../util/launch.dart';
@@ -90,6 +92,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: <Widget>[
+            const _CloudCard(),
+            const SizedBox(height: 8),
             Text('$greet 👋', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
             Text(DateFormat.yMMMMEEEEd(hi ? 'hi' : 'en_IN').format(now), style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 14),
@@ -202,4 +206,62 @@ class _Quick extends StatelessWidget {
           onTap: onTap,
         ),
       );
+}
+
+/// Where the owner signs in and, once signed in, reaches the order inbox.
+class _CloudCard extends StatelessWidget {
+  const _CloudCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hi = context.isHindi;
+    final OwnerSession s = context.read<OwnerSession>();
+    return ListenableBuilder(
+      listenable: s,
+      builder: (BuildContext context, _) {
+        if (!s.available) {
+          return Card(
+            color: Colors.orange.withValues(alpha: 0.12),
+            child: ListTile(
+              leading: const Icon(Icons.cloud_off_outlined),
+              title: Text(hi ? 'ऑर्डर इनबॉक्स अभी बंद है' : 'Order inbox is not switched on yet'),
+              subtitle: Text(hi ? 'Firebase सेटअप के बाद ऑर्डर यहाँ और नोटिफ़िकेशन में आएँगे।' : 'After the Firebase setup, orders arrive here and as notifications.'),
+            ),
+          );
+        }
+        if (!s.isOwner) {
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.lock_outline, color: BrandColors.indigo),
+              title: Text(hi ? 'मालिक लॉगिन करो' : 'Owner sign-in', style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(hi ? 'ऑर्डर और नोटिफ़िकेशन पाने के लिए OTP से लॉगिन।' : 'Sign in with an OTP to get orders and notifications.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.ownerLogin),
+            ),
+          );
+        }
+        return Card(
+          color: BrandColors.indigo.withValues(alpha: 0.08),
+          child: StreamBuilder<int>(
+            stream: ShopInbox.instance.watchNewCount(),
+            builder: (BuildContext context, AsyncSnapshot<int> snap) {
+              final int n = snap.data ?? 0;
+              return ListTile(
+                leading: Badge(isLabelVisible: n > 0, label: Text('$n'), child: const Icon(Icons.inbox_outlined, color: BrandColors.indigo)),
+                title: Text(hi ? 'ऑर्डर और पूछताछ' : 'Orders and enquiries', style: const TextStyle(fontWeight: FontWeight.w900)),
+                subtitle: Text(n == 0 ? (hi ? 'कोई नया नहीं' : 'Nothing new') : (hi ? '$n नए, देखने के लिए टैप करो' : '$n new, tap to open')),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (String v) async {
+                    if (v == 'out') await s.signOut();
+                  },
+                  itemBuilder: (_) => <PopupMenuEntry<String>>[PopupMenuItem<String>(value: 'out', child: Text(hi ? 'लॉग आउट' : 'Sign out'))],
+                ),
+                onTap: () => context.push(Routes.ownerInbox),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
 }

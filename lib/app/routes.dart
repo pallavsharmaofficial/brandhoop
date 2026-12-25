@@ -44,6 +44,8 @@ class Routes {
   static const String owner = '/owner';
   static const String ownerPlaybook = '/owner/playbook';
   static const String ownerReminders = '/owner/reminders';
+  static const String ownerLogin = '/owner/login';
+  static const String ownerInbox = '/owner/inbox';
 
   // Admin
   static const String adminDashboard = '/admin/dashboard';

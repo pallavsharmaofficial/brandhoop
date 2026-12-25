@@ -12,6 +12,8 @@ import 'data/live_shop.dart';
 import 'data/repositories.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
+import 'services/firebase_boot.dart';
+import 'services/owner_session.dart';
 import 'services/payment_gateway.dart';
 import 'services/reminders.dart';
 
@@ -39,11 +41,18 @@ Future<void> main() async {
 
   // Owner reminders: scheduled again on every start so the tips stay fresh and
   // the times survive a phone restart.
+  // The cloud inbox (Android app only, and only if the build has a Firebase project).
+  await FirebaseBoot.init();
   final ReminderService reminders = ReminderService(prefs);
+  final OwnerSession owner = OwnerSession(reminders);
+  unawaited(owner.restore());
   unawaited(reminders.reschedule(hindi: (prefs.getString('bh.lang') ?? 'hi') == 'hi'));
 
-  runApp(RepositoryProvider<ReminderService>.value(
-    value: reminders,
+  runApp(MultiRepositoryProvider(
+    providers: <RepositoryProvider<dynamic>>[
+      RepositoryProvider<ReminderService>.value(value: reminders),
+      RepositoryProvider<OwnerSession>.value(value: owner),
+    ],
     child: BrandhoopApp(
       services: services,
       prefs: prefs,

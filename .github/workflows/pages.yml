@@ -96,6 +96,10 @@ jobs:
           flutter build apk --release --dart-define=BRANDHOOP_DEMO=false
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/brandhoop.apk
+      - name: Signing fingerprints (add these to Firebase, see docs/OWNER_APP.md)
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: apk

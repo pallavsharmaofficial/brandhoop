@@ -1,3 +1,4 @@
+import '../../services/shop_inbox.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -139,7 +140,7 @@ class _RepairScreenState extends State<RepairScreen> {
       final String shop = context.read<StoreCubit>().state.name.of(context.lang);
       final String device = '${_brand.text.trim()} ${_model.text.trim()}';
       final String issue = '${context.tr.repairIssue(_issue)} ${_note.text.trim()}'.trim();
-      return sendToShop(context, context.tr.liveRepairMsg(shop, device, issue));
+      return sendToShop(context, context.tr.liveRepairMsg(shop, device, issue), kind: EnquiryKind.repair);
     }
     final user = await ensureSignedIn(context);
     if (user == null || !context.mounted) return;

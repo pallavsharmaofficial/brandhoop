@@ -51,7 +51,6 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
-/android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
 .env
 tools/shopkit/build/

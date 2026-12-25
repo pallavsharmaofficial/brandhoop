@@ -1,56 +1,43 @@
-// DRAFT. Not tested. Run against the Firebase emulator before use.
-// Roles come from custom claims: request.auth.token.role.
 rules_version = '2';
+// Brandhoop shop inbox. Customers can only DROP a message in; only the shop's
+// own numbers can read, change or delete anything. See docs/OWNER_APP.md.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function role() { return signedIn() ? request.auth.token.role : 'none'; }
-    function isStaff() { return role() in ['staff', 'manager', 'owner']; }
-    function isManager() { return role() in ['manager', 'owner']; }
-    function isOwner() { return role() == 'owner'; }
 
-    match /settings/{doc} {
-      allow read: if true;
-      allow write: if isOwner();
+    // The shop's own phone numbers. Keep in step with OwnerConfig.phones in
+    // lib/services/owner_session.dart and with backend/functions/index.js.
+    function ownerNumbers() { return ['+918619767291', '+917239938540']; }
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'phone'
+        && request.auth.token.phone_number in ownerNumbers();
     }
-    match /products/{id} {
-      allow read: if true;
-      allow write: if isManager();
+
+    // A customer's message: an order, repair request, exchange or question.
+    match /enquiries/{id} {
+      // Any app instance (signed in anonymously) may add one, and only one
+      // shaped like ours: no extra fields, a short text, status "new".
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'lang', 'status', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'text', 'status', 'uid', 'createdAt'])
+        && request.resource.data.kind in ['order', 'repair', 'exchange', 'service', 'product', 'other']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500
+        && request.resource.data.status == 'new'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isOwner();
     }
-    match /costs/{id} {
-      allow read, write: if isManager();
-    }
-    match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
-      // Customers edit their own profile but never their role or active flag.
-      allow create: if signedIn() && request.auth.uid == uid
-        && !('role' in request.resource.data);
-      allow update: if signedIn() && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['role', 'active', 'coins']);
-      allow update: if isOwner();
-    }
-    match /orders/{id} {
-      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isStaff());
-      // Payment fields are written by Cloud Functions (admin SDK), not clients.
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
-        && request.resource.data.paymentStatus == 'pending';
-      allow update: if isStaff();
-    }
-    match /emiPlans/{id} {
-      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isStaff());
-      allow write: if isManager();
-    }
-    match /finance/{id} {
+
+    // Push tokens of the owner's phones. The notification function reads them
+    // with admin rights; only the owner may add or remove one.
+    match /ownerDevices/{token} {
       allow read, write: if isOwner();
     }
-    match /repairs/{id} {
-      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isStaff());
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isStaff();
-    }
-    match /{coll}/{id} {
-      allow read, write: if (coll in ['leads', 'offers', 'coupons']) && isStaff();
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

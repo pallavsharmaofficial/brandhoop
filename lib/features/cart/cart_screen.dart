@@ -1,3 +1,4 @@
+import '../../services/shop_inbox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,7 @@ class CartScreen extends StatelessWidget {
                         onPressed: !q.isValid
                             ? null
                             : AppEnv.live
-                                ? () => sendToShop(context, _orderMessage(context, cart, catalogue, q))
+                                ? () => sendToShop(context, _orderMessage(context, cart, catalogue, q), kind: EnquiryKind.order)
                                 : () => context.push(Routes.checkout),
                         child: Text(AppEnv.live ? context.tr.liveOrderCta : context.tr.proceedToCheckout),
                       ),

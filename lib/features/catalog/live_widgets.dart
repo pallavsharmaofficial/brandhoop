@@ -1,3 +1,4 @@
+import '../../services/shop_inbox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -148,7 +149,7 @@ class LiveBargainBar extends StatelessWidget {
               ],
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => sendToShop(context, msg),
+                  onPressed: () => sendToShop(context, msg, kind: EnquiryKind.product),
                   icon: const Icon(Icons.chat_outlined),
                   label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr.liveWhatsappAsk)),
                 ),
