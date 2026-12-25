@@ -5,7 +5,7 @@ name: APK preview
 on:
   workflow_dispatch:
   push:
-    branches: ['feature/owner-app', 'feature/updater-reels']
+    branches: ['feature/owner-app', 'feature/updater-reels', 'fix/apk-size']
     paths: ['lib/**', 'android/**', 'pubspec.yaml', 'pubspec.lock', 'assets/**', '.github/workflows/apk-preview.yml']
 
 permissions:
@@ -36,6 +36,10 @@ jobs:
           flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=BRANDHOOP_DEMO=false
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/brandhoop-preview.apk
+      - name: APK size and ABIs
+        run: |
+          ls -l out/brandhoop-preview.apk | awk '{printf "APK size: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          unzip -l out/brandhoop-preview.apk | awk '{print $4}' | grep '^lib/' | cut -d/ -f2 | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Signing fingerprints (add these to Firebase, see docs/OWNER_APP.md)
         run: |
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256" | tee -a "$GITHUB_STEP_SUMMARY"

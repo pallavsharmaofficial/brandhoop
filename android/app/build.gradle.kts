@@ -43,6 +43,21 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Real phones only. FFmpeg's own libraries ignore Flutter's --target-platform,
+        // so x86 (emulators) is filtered out here, saving about 15 MB.
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
+    }
+
+    packaging {
+        // Keep the native libraries compressed inside the APK. The download is about
+        // half the size; the app takes more room once installed, which is the right
+        // trade for people downloading over mobile data.
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     signingConfigs {
