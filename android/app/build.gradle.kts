@@ -44,11 +44,6 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Real phones only. FFmpeg's own libraries ignore Flutter's --target-platform,
-        // so x86 (emulators) is filtered out here, saving about 15 MB.
-        ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
     }
 
     packaging {
@@ -57,6 +52,9 @@ android {
         // trade for people downloading over mobile data.
         jniLibs {
             useLegacyPackaging = true
+            // Real phones only. FFmpeg's libraries ignore Flutter's --target-platform
+            // and Flutter overrides a Gradle ABI filter, so x86 (emulators) is dropped here.
+            excludes += setOf("**/x86_64/**", "**/x86/**")
         }
     }
 
