@@ -21,7 +21,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "in.pallavsharma.brandhoop"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 need API 37 to compile; the app still targets what Flutter targets.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
