@@ -90,6 +90,7 @@ const FONT_CSS = `
     }, [STYLE, side, BLEED, W, H, dataUri(path.join(assets, 'lineart-vector.svg')), Object.fromEntries(fs.readdirSync(path.join(root, 'brand/logo')).filter((n) => n.endsWith('.svg')).map((n) => [n, printLogo(path.join(root, 'brand/logo', n))])), +(process.env.LATSHIFT || 0.16), +(process.env.DEVSHIFT || 0.2)]);
     // the studio's logos are relative to the card page
   }
+  for (const side of ['front', 'back']) fs.writeFileSync(path.join(out, `${side}.inner.svg`), svgs[side]);   // the card artwork incl. 3 mm bleed, for make_card_sheets.js
   for (const side of ['front', 'back']) for (const [tag, B] of [['trim', 0], ['bleed', BLEED]]) {
     const wmm = (W + 2 * B) * MM, hmm = (H + 2 * B) * MM;
     const html = `<!doctype html><meta charset="utf-8"><style>${FONT_CSS}@page{size:${wmm}mm ${hmm}mm;margin:0}html,body{margin:0;background:#fff}svg{display:block;width:${wmm}mm;height:${hmm}mm}</style>
