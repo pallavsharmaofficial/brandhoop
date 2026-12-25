@@ -1,0 +1,69 @@
+{
+  "updated": "2026-12-25",
+  "source": "starter",
+  "note": "Weekly refresh needs an Anthropic API key on the GitHub repository (see docs/REEL_MAKER.md). Until then these starter ideas are shown.",
+  "trends": [
+    {
+      "id": "raw-shop",
+      "conceptId": "new-arrival",
+      "titleHi": "असली दुकान, असली फ़ोन",
+      "titleEn": "Raw shop-floor video",
+      "whyHi": "सीधे दुकान पर फ़ोन से बनी सादी वीडियो आजकल स्टूडियो वाली से ज़्यादा भरोसा बनाती है।",
+      "whyEn": "Plain phone footage from the shop reads as authentic and often beats polished studio video.",
+      "hook": "दुकान से सीधा: {name} का असली रेट",
+      "hashtags": ["#RealReview", "#ShopLocal", "#PhoneKaRate"],
+      "audio": "बहुत हल्की आवाज़ में ट्रेंडिंग गाना लगाओ, अपनी आवाज़ ऊपर रखो।"
+    },
+    {
+      "id": "year-end",
+      "conceptId": "festival-offer",
+      "titleHi": "साल के आख़िरी ऑफ़र",
+      "titleEn": "Year-end offers",
+      "whyHi": "दिसंबर में लोग साल का हिसाब और नए साल की ख़रीदारी दोनों सोचते हैं।",
+      "whyEn": "In December people think about year-end deals and New Year purchases.",
+      "hook": "साल के आख़िरी ऑफ़र: {offer}",
+      "hashtags": ["#YearEndSale", "#NewYearOffer", "#2027"],
+      "audio": "Instagram में Add audio → Trending में 'New Year' वाले गाने देखो।"
+    },
+    {
+      "id": "new-year-new-phone",
+      "conceptId": "price-drop",
+      "titleHi": "नया साल, नया फ़ोन",
+      "titleEn": "New year, new phone",
+      "whyHi": "छोटा, याद रहने वाला नारा। दाम पहले दिखाओ।",
+      "whyEn": "A short, memorable line, with the price up front.",
+      "hook": "नया साल, नया फ़ोन: {price}",
+      "hashtags": ["#NewYearNewPhone", "#PhoneDeals", "#EMI"],
+      "audio": "Instagram का ट्रेंडिंग ऑडियो टैब देखो और छोटा बीट वाला गाना चुनो।"
+    },
+    {
+      "id": "watch-till-end",
+      "conceptId": "lucky-draw",
+      "titleHi": "आख़िर तक देखना",
+      "titleEn": "Wait for the reveal",
+      "whyHi": "'आख़िर में क्या निकला' वाली रील लोग पूरी देखते हैं, इसलिए पहुँच बढ़ती है।",
+      "whyEn": "A reveal at the end keeps people watching to the finish, which helps reach.",
+      "hook": "आख़िर तक देखना, इनाम क्या निकला?",
+      "hashtags": ["#WaitForIt", "#GiftReveal", "#LuckyDraw"],
+      "audio": "सस्पेंस वाला ट्रेंडिंग गाना लगाओ और पर्ची खोलने पर रोक दो।"
+    },
+    {
+      "id": "numbered",
+      "conceptId": "three-reasons",
+      "titleHi": "3 बातें जो कोई नहीं बताता",
+      "titleEn": "Three things nobody tells you",
+      "whyHi": "गिनती वाला शीर्षक जिज्ञासा जगाता है और लोग शेयर करते हैं।",
+      "whyEn": "A numbered promise sparks curiosity and gets shared.",
+      "hook": "फ़ोन लेने से पहले ये 3 बातें देखो",
+      "hashtags": ["#PhoneBuyingTips", "#SmartBuy", "#KnowBeforeYouBuy"],
+      "audio": "बिना गाने के भी चलेगा; ऑन-स्क्रीन लिखावट ही काफ़ी है।"
+    }
+  ],
+  "tips": [
+    {"hi": "पहले 1–2 सेकंड में ही रोक लो: दाम, सवाल या इनाम सबसे पहले दिखाओ।", "en": "Win the first 1–2 seconds: show the price, a question or the prize first."},
+    {"hi": "तेज़ कट रखो। हर सीन 2–3 सेकंड से ज़्यादा नहीं।", "en": "Keep cuts fast, no scene longer than 2–3 seconds."},
+    {"hi": "5 से 15 सही हैशटैग काफ़ी हैं। 30 भर देने से रील दब सकती है।", "en": "5 to 15 relevant hashtags are enough; stuffing 30 can bury the reel."},
+    {"hi": "गाना Instagram के अंदर ही जोड़ो और धीमी आवाज़ पर रखो। बिज़नेस अकाउंट को ज़्यादातर फ़िल्मी गाने नहीं मिलते, इसलिए ऑडियो टैब में दिखने वाला गाना ही चुनो।", "en": "Add the song inside Instagram, at low volume. Business accounts cannot use most commercial music, so pick from the audio tab."},
+    {"hi": "रील पर दूसरी ऐप का लोगो मत छोड़ो। हमारा हल्का Brandhoop लोगो ठीक है।", "en": "Never leave another app's logo on a reel. Our own faint Brandhoop logo is fine."}
+  ]
+}

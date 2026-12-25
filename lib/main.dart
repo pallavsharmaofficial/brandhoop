@@ -12,6 +12,7 @@ import 'data/live_shop.dart';
 import 'data/repositories.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
+import 'services/app_updater.dart';
 import 'services/firebase_boot.dart';
 import 'services/owner_session.dart';
 import 'services/payment_gateway.dart';
@@ -48,14 +49,19 @@ Future<void> main() async {
   unawaited(owner.restore());
   unawaited(reminders.reschedule(hindi: (prefs.getString('bh.lang') ?? 'hi') == 'hi'));
 
+  final AppUpdater? updater = AppUpdater.supported && AppEnv.live ? AppUpdater(prefs) : null;
+  if (updater != null) await updater.loadInstalled();
+
   runApp(MultiRepositoryProvider(
     providers: <RepositoryProvider<dynamic>>[
       RepositoryProvider<ReminderService>.value(value: reminders),
       RepositoryProvider<OwnerSession>.value(value: owner),
+      RepositoryProvider<AppUpdater?>.value(value: updater),
     ],
     child: BrandhoopApp(
       services: services,
       prefs: prefs,
+      updater: updater,
     ),
   ));
 }

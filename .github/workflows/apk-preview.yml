@@ -5,7 +5,7 @@ name: APK preview
 on:
   workflow_dispatch:
   push:
-    branches: ['feature/owner-app']
+    branches: ['feature/owner-app', 'feature/updater-reels']
     paths: ['lib/**', 'android/**', 'pubspec.yaml', 'pubspec.lock', 'assets/**', '.github/workflows/apk-preview.yml']
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
       - run: flutter test
       - name: Build the Android app
         run: |
-          flutter build apk --release --dart-define=BRANDHOOP_DEMO=false
+          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=BRANDHOOP_DEMO=false
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/brandhoop-preview.apk
       - name: Signing fingerprints (add these to Firebase, see docs/OWNER_APP.md)

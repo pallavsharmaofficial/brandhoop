@@ -13,6 +13,9 @@ on:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md', 'store/**']
   workflow_dispatch:
+  # Mondays 03:30 UTC (9:00 in India): republish, refreshing the Reel Maker's trend list.
+  schedule:
+    - cron: '30 3 * * 1'
 
 permissions:
   contents: read
@@ -29,7 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: The shop file must be valid JSON
-        run: python3 -m json.tool assets/live/shop.json > /dev/null
+        run: |
+          python3 -m json.tool assets/live/shop.json > /dev/null
+          python3 -m json.tool assets/live/trends.json > /dev/null
+          python3 -m json.tool assets/live/release.json > /dev/null
+      - name: Trend refresh script checks
+        run: cd tools/trends && python3 -m unittest -v
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8
@@ -67,13 +75,15 @@ jobs:
         id: built
         uses: actions/cache@v4
         with:
-          path: out/brandhoop.apk
-          key: apk-${{ hashFiles('lib/**', 'android/**', 'pubspec.yaml', 'pubspec.lock', 'assets/branding/**', 'assets/img/**', 'web/**') }}
+          path: out
+          key: apk-v2-${{ hashFiles('lib/**', 'android/**', 'pubspec.yaml', 'pubspec.lock', 'assets/branding/**', 'assets/img/**', 'web/**') }}
       # Signed with a debug key that is kept between builds, so a new APK
       # installs over the old one. Play Store releases use their own key
       # (docs/PLAY_SETUP.md).
+      # Restored on every run, even when the app itself is already built: reading a
+      # cache keeps it alive, and phones only accept an update signed with the same
+      # key as the app they have. The weekly run therefore keeps this key from expiring.
       - name: Restore the signing key
-        if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -93,9 +103,13 @@ jobs:
       - name: Build the Android app
         if: steps.built.outputs.cache-hit != 'true'
         run: |
-          flutter build apk --release --dart-define=BRANDHOOP_DEMO=false
+          # The run number only goes up, so every new build has a higher version code
+          # and phones that already have the app are offered the update.
+          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=BRANDHOOP_DEMO=false --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }}
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/brandhoop.apk
+          echo "versionCode=${{ github.run_number }}" > out/build.txt
+          echo "versionName=0.1.${{ github.run_number }}" >> out/build.txt
       - name: Signing fingerprints (add these to Firebase, see docs/OWNER_APP.md)
         if: steps.built.outputs.cache-hit != 'true'
         run: |
@@ -103,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: out/brandhoop.apk
+          path: out/
           if-no-files-found: error
 
   deploy:
@@ -117,13 +131,36 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: parts
+      - name: Refresh reel trends (weekly; needs the ANTHROPIC_API_KEY secret)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            python3 -m pip install -q anthropic
+            python3 tools/trends/refresh_trends.py
+          else
+            echo "No ANTHROPIC_API_KEY secret: publishing the committed trends.json"
+          fi
       - name: Assemble the site
         run: |
           mkdir -p _site/app _site/live _site/download
           cp -r site/* _site/
           cp -r parts/web/* _site/app/
           cp assets/live/shop.json _site/live/shop.json
+          cp assets/live/trends.json _site/live/trends.json
           cp parts/apk/brandhoop.apk _site/download/brandhoop.apk
+          # What the app reads to learn that a newer version exists.
+          python3 - <<'PY'
+          import json, hashlib
+          b = dict(l.strip().split('=', 1) for l in open('parts/apk/build.txt') if '=' in l)
+          rel = json.load(open('assets/live/release.json'))
+          data = open('parts/apk/brandhoop.apk', 'rb').read()
+          out = {'versionCode': int(b['versionCode']), 'versionName': b['versionName'],
+                 'apk': 'brandhoop.apk', 'sha256': hashlib.sha256(data).hexdigest(), 'sizeBytes': len(data),
+                 'minVersionCode': int(rel.get('minVersionCode', 0)), 'notes': rel.get('notes', {})}
+          json.dump(out, open('_site/download/version.json', 'w'), ensure_ascii=False, indent=1)
+          print(out)
+          PY
           touch _site/.nojekyll
           ls -la _site _site/download
       - uses: actions/upload-pages-artifact@v3

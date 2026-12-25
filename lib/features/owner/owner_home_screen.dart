@@ -175,6 +175,18 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
               onTap: () => context.push(Routes.ownerPlaybook),
             ),
             _Quick(
+              icon: Icons.movie_creation_outlined,
+              title: hi ? 'रील बनाओ' : 'Make a reel',
+              sub: hi ? 'फ़ोटो-वीडियो से Instagram रील, ट्रेंड के साथ' : 'Instagram reels from photos and clips, with trends',
+              onTap: () => context.push(Routes.reels),
+            ),
+            _Quick(
+              icon: Icons.system_update_alt,
+              title: hi ? 'ऐप अपडेट' : 'App updates',
+              sub: hi ? 'नया वर्ज़न देखो और सब फ़ोन को अपडेट रखो' : 'Check for a new version and keep every phone current',
+              onTap: () => context.push(Routes.ownerUpdates),
+            ),
+            _Quick(
               icon: Icons.notifications_active_outlined,
               title: hi ? 'नोटिफ़िकेशन और रिमाइंडर' : 'Notifications and reminders',
               sub: hi ? 'कौन सा रिमाइंडर कब आए, यह चुनो' : 'Choose which reminder comes and when',

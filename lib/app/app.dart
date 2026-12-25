@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/permissions.dart';
 import '../l10n/l10n.dart';
 import '../services/app_services.dart';
+import '../services/app_updater.dart';
+import '../widgets/update_gate.dart';
 import '../state/cart_cubit.dart';
 import '../state/data_cubits.dart';
 import '../state/session_cubit.dart';
@@ -22,17 +24,21 @@ class BrandhoopApp extends StatefulWidget {
     required this.services,
     required this.prefs,
     this.deviceLanguage = 'hi',
+    this.updater,
   });
 
   final AppServices services;
   final SharedPreferences prefs;
   final String deviceLanguage;
 
+  /// Android only: finds and installs newer versions of the app itself.
+  final AppUpdater? updater;
+
   @override
   State<BrandhoopApp> createState() => _BrandhoopAppState();
 }
 
-class _BrandhoopAppState extends State<BrandhoopApp> {
+class _BrandhoopAppState extends State<BrandhoopApp> with WidgetsBindingObserver {
   late final SettingsCubit _settings = SettingsCubit(widget.prefs, deviceLanguage: widget.deviceLanguage);
   late final SessionCubit _session = SessionCubit(widget.services.auth, widget.services.repos.users, widget.prefs);
   late final CartCubit _cart = CartCubit(widget.prefs);
@@ -46,10 +52,19 @@ class _BrandhoopAppState extends State<BrandhoopApp> {
     super.initState();
     _router = buildRouter(session: _session, settings: _settings);
     _session.restore();
+    WidgetsBinding.instance.addObserver(this);
+    widget.updater?.check();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the app is a good moment to look for a new version.
+    if (state == AppLifecycleState.resumed) widget.updater?.check();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _settings.close();
     _session.close();
@@ -84,6 +99,9 @@ class _BrandhoopAppState extends State<BrandhoopApp> {
                 theme: buildTheme(Brightness.light),
                 darkTheme: buildTheme(Brightness.dark),
                 themeMode: prefs.themeMode,
+                builder: (BuildContext context, Widget? child) => widget.updater == null
+                    ? (child ?? const SizedBox.shrink())
+                    : UpdateGate(updater: widget.updater!, hindi: prefs.isHindi, child: child ?? const SizedBox.shrink()),
               ),
             ),
           ),

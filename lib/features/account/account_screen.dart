@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../app/env.dart';
 import '../../app/routes.dart';
+import '../../services/app_updater.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../domain/app_user.dart';
@@ -168,6 +170,8 @@ class AccountScreen extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     _tile(context, Icons.storefront_outlined, context.tr.visitStore, () => context.push(Routes.store)),
+                    const Divider(height: 1),
+                    _tile(context, Icons.movie_creation_outlined, context.isHindi ? 'रील बनाओ (Brandhoop के साथ)' : 'Make a reel (with Brandhoop)', () => context.push(Routes.reels)),
                     if (!AppEnv.live) ...<Widget>[
                       const Divider(height: 1),
                       _tile(context, Icons.help_outline, context.tr.helpAndFaq, () => context.push(Routes.help)),
@@ -218,6 +222,7 @@ class _VersionLine extends StatefulWidget {
 
 class _VersionLineState extends State<_VersionLine> {
   int _taps = 0;
+  final Future<PackageInfo?> _info = AppUpdater.supported ? PackageInfo.fromPlatform().then<PackageInfo?>((PackageInfo p) => p).catchError((Object _) => null) : Future<PackageInfo?>.value(null);
 
   @override
   Widget build(BuildContext context) => Center(
@@ -232,9 +237,12 @@ class _VersionLineState extends State<_VersionLine> {
           },
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Text(
-              '${context.tr.appName} 0.1.0${AppEnv.demo ? ' · ${context.tr.demoMode}' : ''}',
-              style: Theme.of(context).textTheme.bodySmall,
+            child: FutureBuilder<PackageInfo?>(
+              future: _info,
+              builder: (BuildContext context, AsyncSnapshot<PackageInfo?> snap) => Text(
+                '${context.tr.appName} ${snap.data?.version ?? '0.1.0'}${AppEnv.demo ? ' · ${context.tr.demoMode}' : ''}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ),
         ),

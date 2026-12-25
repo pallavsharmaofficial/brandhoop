@@ -46,6 +46,10 @@ class Routes {
   static const String ownerReminders = '/owner/reminders';
   static const String ownerLogin = '/owner/login';
   static const String ownerInbox = '/owner/inbox';
+  static const String ownerUpdates = '/owner/updates';
+
+  // Reel maker (customers and the owner)
+  static const String reels = '/reels';
 
   // Admin
   static const String adminDashboard = '/admin/dashboard';
