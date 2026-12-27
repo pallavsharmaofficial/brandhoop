@@ -8,6 +8,7 @@ import { badRequest, conflict, HttpError } from '../errors.js';
 import { randomToken, sha256 } from '../security.js';
 import { audit } from '../services/audit.js';
 import { signedStateFor } from '../services/devices.js';
+import { waitForWake } from '../services/live.js';
 
 const simSchema = z.object({ number: z.string().max(20).default(''), operator: z.string().max(40).default(''), iccidHash: z.string().max(80).default('') });
 
@@ -59,7 +60,7 @@ export async function agentRoutes(app: FastifyInstance) {
       return t.device_id;
     });
     const fcm = config.fcmClient.projectId ? config.fcmClient : null;
-    return { deviceId, apiToken, commandKey, state: await signedStateFor(deviceId), fcm, syncMinutes: 15 };
+    return { deviceId, apiToken, commandKey, state: await signedStateFor(deviceId), fcm, syncMinutes: 10 };
   });
 
   /** Customer accepted the agreement on the phone during setup. */
@@ -126,6 +127,29 @@ export async function agentRoutes(app: FastifyInstance) {
     const notices = await q<{ id: number; message: string }>(
       "update reminders set status = 'delivered' where device_id = $1 and channel = 'device' and status = 'queued' returning id, message", [dev.id]);
     return { state: await signedStateFor(dev.id), notices };
+  });
+
+  /**
+   * Long poll: the phone keeps this open (up to `timeout` seconds). It returns { changed: true } the
+   * moment the shop changes something for this phone (lock, unlock, locate, notice), and the phone
+   * then calls /sync. This is what makes a lock from the panel reach the phone in seconds.
+   */
+  app.post('/agent/v1/wait', {
+    config: { rateLimit: { max: 90, timeWindow: '1 minute', keyGenerator: (r: any) => String(r.headers.authorization ?? r.ip).slice(0, 60) } },
+  }, async (req, reply) => {
+    const dev = await requireDevice(req);
+    const b = z.object({ seq: z.number().int().min(0), timeout: z.number().int().min(5).max(120).default(50) }).parse(req.body ?? {});
+    const ac = new AbortController();
+    reply.raw.on('close', () => ac.abort());
+    // Listen first, then look, so a change made in between is not missed.
+    const woke = waitForWake(dev.id, b.timeout * 1000, ac.signal);
+    const r = await one<{ state_seq: number; locate_requested: boolean; notes: number }>(
+      `select d.state_seq, d.locate_requested,
+         (select count(*)::int from reminders r where r.device_id = d.id and r.channel = 'device' and r.status = 'queued') as notes
+       from devices d where d.id = $1`, [dev.id]);
+    if (!r || r.state_seq > b.seq || r.locate_requested || r.notes > 0) { ac.abort(); return { changed: true }; }
+    await q('update devices set last_seen_at = now() where id = $1', [dev.id]);
+    return { changed: await woke };
   });
 
   app.post('/agent/v1/location', async (req) => {

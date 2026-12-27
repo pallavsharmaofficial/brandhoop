@@ -25,7 +25,7 @@ class HoopApp : Application() {
         if (!getSystemService(UserManager::class.java).isUserUnlocked) return
         val prefs = Prefs(this)
         if (prefs.enrolled || prefs.enrollToken.isNotEmpty()) {
-            Syncer.schedule(this)
+            Syncer.schedule(this) // also starts LiveService
         }
     }
 }

@@ -31,6 +31,8 @@ data class AgentState(
     val upi: String,
     /** Epoch seconds after which the phone restricts itself if it has not reached the server. */
     val noContactLockAt: Long?,
+    /** Epoch seconds after which it fully locks itself if still out of contact. */
+    val noContactFullLockAt: Long? = null,
     val wantLocation: Boolean,
     val issuedAt: Long,
     /** Google account IDs that may set up the phone after a forced reset (Factory Reset Protection). */
@@ -39,8 +41,12 @@ data class AgentState(
     /** Lock level to enforce now, including the no-contact safety rule. */
     fun effectiveLevel(nowSec: Long): LockLevel {
         if (released) return LockLevel.UNLOCKED
+        // A clock wound back to before this state was issued is not believed.
+        val now = maxOf(nowSec, issuedAt)
+        val ncl2 = noContactFullLockAt
+        if (ncl2 != null && now > ncl2) return LockLevel.LOCKED
         val ncl = noContactLockAt
-        return if (ncl != null && nowSec > ncl) LockLevel.max(level, LockLevel.RESTRICTED) else level
+        return if (ncl != null && now > ncl) LockLevel.max(level, LockLevel.RESTRICTED) else level
     }
 
     companion object {
@@ -63,6 +69,7 @@ data class AgentState(
                 nextDue = dues?.optString("next")?.takeIf { it.isNotEmpty() && it != "null" },
                 upi = j.optString("upi", ""),
                 noContactLockAt = if (j.isNull("ncl")) null else j.optLong("ncl"),
+                noContactFullLockAt = if (!j.has("ncl2") || j.isNull("ncl2")) null else j.optLong("ncl2"),
                 wantLocation = j.optBoolean("loc", false),
                 issuedAt = j.optLong("t", 0),
                 frpAccounts = j.optJSONArray("frp")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),

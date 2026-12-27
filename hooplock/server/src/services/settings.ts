@@ -16,6 +16,8 @@ export const merchantSettingsSchema = z.object({
   autoUnlockOnPayment: z.boolean().default(true),
   /** If the phone does not reach the server for this many days while an EMI is due, it restricts itself. */
   noContactDays: z.number().int().min(3).max(90).default(15),
+  /** ...and fully locks itself this many days after that (shop gives the 8-digit code to unlock). null = off. */
+  noContactLockDays: z.number().int().min(1).max(90).nullable().default(7),
   /** Only owners can full-lock (staff can warn and restrict). */
   lockNeedsOwner: z.boolean().default(false),
   /**

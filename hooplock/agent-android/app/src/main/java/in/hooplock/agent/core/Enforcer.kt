@@ -46,7 +46,7 @@ object Enforcer {
         val json = org.json.JSONObject(prefs.statePayload)
             .put("s", seq).put("st", level.wire).put("rel", code == 'X')
         // A lifted lock must not snap back because of an old no-contact date.
-        if (code == 'U' || code == 'X') json.put("ncl", org.json.JSONObject.NULL)
+        if (code == 'U' || code == 'X') { json.put("ncl", org.json.JSONObject.NULL); json.put("ncl2", org.json.JSONObject.NULL) }
         val payload = json.toString()
         prefs.saveState(payload, Crypto.b64url(Crypto.hmac(prefs.commandKey, payload)))
         prefs.lastSeq = seq
@@ -99,7 +99,8 @@ object Enforcer {
                 policy.exitLock(); policy.suspendApps(prefs, true); showRestrictedNote(ctx)
             }
             LockLevel.LOCKED -> {
-                policy.suspendApps(prefs, true); policy.enterLock(); if (!LockActivity.showing) start(ctx, LockActivity::class.java)
+                // Lock screen first (what the customer sees), then pause the other apps.
+                policy.enterLock(); if (!LockActivity.showing) start(ctx, LockActivity::class.java); policy.suspendApps(prefs, true)
             }
         }
         ctx.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(ctx.packageName))
@@ -157,6 +158,7 @@ object Release {
         policy.suspendApps(prefs, false)
         policy.releaseAll()
         prefs.releasedDone = true
+        `in`.hooplock.agent.sync.LiveService.stop(ctx)
         Thread { runCatching { Api(prefs).released() } }.start()
         ctx.startActivity(Intent(ctx, StatusActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(StatusActivity.EXTRA_RELEASED, true))
         ctx.sendBroadcast(Intent(Enforcer.ACTION_STATE_CHANGED).setPackage(ctx.packageName))

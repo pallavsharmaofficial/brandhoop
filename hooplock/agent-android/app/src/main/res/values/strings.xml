@@ -33,4 +33,6 @@
     <string name="released_body">Thank you. The phone is now free. Tap below to remove HoopLock.</string>
     <string name="remove_app">Remove HoopLock</string>
     <string name="channel_name">EMI reminders</string>
+    <string name="live_channel">HoopLock connection</string>
+    <string name="live_text">Connected to your shop</string>
 </resources>

@@ -6,7 +6,7 @@ import { badRequest, conflict } from '../errors.js';
 import { audit } from '../services/audit.js';
 import { applyPayment, loanSummary } from '../services/loans.js';
 import { getDevice, issueEnrollment, LOCK_REASONS, requestRelease, setLockState } from '../services/devices.js';
-import { pushSync } from '../services/fcm.js';
+import { wakeDevice } from '../services/live.js';
 import { sendSms } from '../services/sms.js';
 import { pinCode, smsCommand } from '../security.js';
 import { iosLocate } from '../services/mdm.js';
@@ -61,7 +61,7 @@ export async function deviceRoutes(app: FastifyInstance) {
     }
     await q('update devices set locate_requested = true where id = $1', [id]);
     await audit({ merchantId: mid, userId: u.id, action: 'device.locate', target: id, data: { reason: b.reason } });
-    void pushSync(d.fcm_token, req.log);
+    wakeDevice(id, d.fcm_token, req.log);
     return { ok: true };
   });
 
@@ -129,7 +129,7 @@ export async function deviceRoutes(app: FastifyInstance) {
     await q("insert into reminders(device_id, kind, channel, message, status) values ($1,'manual','sms',$2,$3)", [id, text, smsStatus]);
     if (d.status === 'active') {
       await q("insert into reminders(device_id, kind, channel, message, status) values ($1,'manual','device',$2,'queued')", [id, text]);
-      void pushSync(d.fcm_token, req.log);
+      wakeDevice(id, d.fcm_token, req.log);
     }
     await audit({ merchantId: mid, userId: u.id, action: 'device.remind', target: id });
     return { ok: true, sms: smsStatus, text };

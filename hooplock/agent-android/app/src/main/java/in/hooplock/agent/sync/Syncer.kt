@@ -44,6 +44,7 @@ object Syncer {
         val st = r.getJSONObject("state")
         Enforcer.accept(ctx, st.getString("payload"), st.getString("sig"))
         if (!prefs.consentGiven) showConsent(ctx)
+        LiveService.start(ctx)
     }
 
     /** Opens the agreement screen (and leaves a notification in case the screen is covered). */
@@ -143,10 +144,11 @@ object Syncer {
             PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES).build(),
         )
         scheduleAlarm(ctx, force = false)
+        LiveService.start(ctx)
     }
 
     /**
-     * Second, independent heartbeat: a one-shot "allow while idle" alarm every 15 minutes, re-armed by
+     * Second, independent heartbeat: a one-shot "allow while idle" alarm every 10 minutes, re-armed by
      * AlarmReceiver each time it fires. Unlike setInexactRepeating it still fires while the phone dozes.
      * force=false keeps an alarm that is already pending (app restarts must not push it back).
      */
@@ -159,12 +161,18 @@ object Syncer {
                 android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
             ctx.getSystemService(android.app.AlarmManager::class.java).setAndAllowWhileIdle(
                 android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                android.os.SystemClock.elapsedRealtime() + android.app.AlarmManager.INTERVAL_FIFTEEN_MINUTES, pi,
+                android.os.SystemClock.elapsedRealtime() + HEARTBEAT_MS, pi,
             )
         }.onFailure { Log.w(TAG, "alarm schedule failed: ${it.message}") }
     }
 
+    /** Heartbeat when nothing else woke the phone (doze can stretch it; the live connection covers the rest). */
+    private const val HEARTBEAT_MS = 10 * 60_000L
+
     private val syncLock = Any()
+
+    /** Sync on the calling thread (LiveService's loop). Throws on failure. */
+    fun syncBlocking(ctx: Context, reason: String) = synchronized(syncLock) { sync(ctx.applicationContext, reason) }
 
     /**
      * Sync at once on a plain thread. WorkManager jobs alone are not enough: on Samsung (One UI 7/8) a

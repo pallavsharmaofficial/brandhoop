@@ -32,4 +32,6 @@
     <string name="released_body">धन्यवाद। फ़ोन अब पूरी तरह आपका है। HoopLock हटाने के लिए नीचे टैप करें।</string>
     <string name="remove_app">HoopLock हटाएँ</string>
     <string name="channel_name">EMI रिमाइंडर</string>
+    <string name="live_channel">HoopLock कनेक्शन</string>
+    <string name="live_text">आपकी दुकान से जुड़ा है</string>
 </resources>

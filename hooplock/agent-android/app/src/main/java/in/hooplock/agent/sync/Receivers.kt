@@ -30,10 +30,11 @@ class BootReceiver : BroadcastReceiver() {
     }
 }
 
-/** Fallback heartbeat (inexact alarm every 15 min), independent of WorkManager. */
+/** Fallback heartbeat (alarm every 10 min, fires in doze too), independent of WorkManager. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Syncer.scheduleAlarm(ctx, force = true)
+        LiveService.start(ctx) // restarts the live connection if the system killed it
         val pending = goAsync()
         Syncer.syncNow(ctx, "periodic") { pending.finish() }
     }

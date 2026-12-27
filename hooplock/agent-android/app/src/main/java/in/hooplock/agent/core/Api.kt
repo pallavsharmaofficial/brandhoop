@@ -17,15 +17,19 @@ class Api(private val prefs: Prefs) {
     fun location(lat: Double, lng: Double, accuracy: Float, reason: String) =
         post("/agent/v1/location", JSONObject().put("lat", lat).put("lng", lng).put("accuracy", accuracy.toDouble()).put("reason", reason))
     fun released() = post("/agent/v1/released", JSONObject())
+    /** Long poll: blocks up to [timeoutSec] and returns true as soon as the shop changed something. */
+    fun waitChange(seq: Int, timeoutSec: Int): Boolean =
+        post("/agent/v1/wait", JSONObject().put("seq", seq).put("timeout", timeoutSec), readTimeoutMs = (timeoutSec + 25) * 1000)
+            .optBoolean("changed", false)
 
-    private fun post(path: String, body: JSONObject, auth: Boolean = true): JSONObject {
+    private fun post(path: String, body: JSONObject, auth: Boolean = true, readTimeoutMs: Int = 20_000): JSONObject {
         val base = prefs.server.trimEnd('/')
         require(base.startsWith("https://") || base.startsWith("http://10.0.2.2")) { "Server must use HTTPS" }
         val c = URL(base + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = "POST"
             c.connectTimeout = 15_000
-            c.readTimeout = 20_000
+            c.readTimeout = readTimeoutMs
             c.doOutput = true
             c.setRequestProperty("content-type", "application/json")
             if (auth) c.setRequestProperty("authorization", "Device ${prefs.deviceId}.${prefs.apiToken}")

@@ -3,7 +3,7 @@ import { loanSummary, todayIST, daysBetween } from './loans.js';
 import { setLockState } from './devices.js';
 import { settingsOf } from './settings.js';
 import { sendSms } from './sms.js';
-import { pushSync } from './fcm.js';
+import { wakeDevice } from './live.js';
 import type { LockState } from '../security.js';
 
 const rank: Record<LockState, number> = { unlocked: 0, warning: 1, restricted: 2, locked: 3 };
@@ -48,7 +48,7 @@ export async function runDaily(log?: any, today = todayIST()) {
         const st = await sendSms(d.mobile, text);
         await q('insert into reminders(device_id, kind, channel, message, status) values ($1,$2,$3,$4,$5)', [d.id, kind, 'sms', text, st]);
         await q("insert into reminders(device_id, kind, channel, message, status) values ($1,$2,'device',$3,'queued')", [d.id, kind, text]);
-        void pushSync(d.fcm_token, log);
+        wakeDevice(d.id, d.fcm_token, log);
         reminders++;
       }
     }

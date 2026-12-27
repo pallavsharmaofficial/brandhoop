@@ -7,7 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { pinCode, randomToken, signState, smsCommand, type LockState } from '../security.js';
 import type { AuthUser } from '../auth.js';
 import { audit } from './audit.js';
-import { pushSync } from './fcm.js';
+import { wakeDevice } from './live.js';
 import { loanSummary, todayIST, addMonths } from './loans.js';
 import { settingsOf } from './settings.js';
 import { iosApplyLock, iosRelease, mdmEnabled } from './mdm.js';
@@ -71,7 +71,7 @@ export async function setLockState(
     await iosApplyLock(deviceId, next as 'locked' | 'unlocked', m!, opts.message ?? d.lock_message);
     return { seq: row!.state_seq, sms: null, pin: null, changed };
   }
-  void pushSync(row!.fcm_token, opts.log);
+  wakeDevice(deviceId, row!.fcm_token, opts.log);
   const sms = row!.command_key ? smsCommand(row!.command_key, deviceId, row!.state_seq, next) : null;
   const pin = row!.command_key && next === 'unlocked' ? pinCode(row!.command_key, deviceId, row!.state_seq, 'unlocked') : null;
   return { seq: row!.state_seq, sms, pin, changed };
@@ -92,7 +92,7 @@ export async function requestRelease(deviceId: string, merchantId: string, user:
     else await q("update devices set released_at = now() where id = $1", [deviceId]);
     return { sms: null, appleBusinessManager: 'Also release this serial number from Apple Business Manager (Devices > Release).' };
   }
-  void pushSync(row!.fcm_token, log);
+  wakeDevice(deviceId, row!.fcm_token, log);
   return {
     sms: row!.command_key ? smsCommand(row!.command_key, deviceId, row!.state_seq, 'released') : null,
     pin: row!.command_key ? pinCode(row!.command_key, deviceId, row!.state_seq, 'released') : null,
@@ -116,10 +116,12 @@ export async function signedStateFor(deviceId: string, db: Db = pool) {
   const sum = await loanSummary(deviceId, db);
   const today = todayIST();
   let noContactLockAt: number | null = null;
+  let noContactFullLockAt: number | null = null;
   if (d.status === 'active' && sum && sum.status === 'open' && sum.nextDueDate) {
     const base = sum.nextDueDate < today ? today : sum.nextDueDate;
     const day = addDays(base, s.noContactDays);
     noContactLockAt = Math.floor(Date.parse(day + 'T00:00:00+05:30') / 1000);
+    if (s.noContactLockDays !== null) noContactFullLockAt = noContactLockAt + s.noContactLockDays * 86400;
   }
   const callNumbers = Array.from(new Set([d.shop_phone, ...(d.call_numbers ?? [])].filter(Boolean)));
   const dueAmount = sum ? (sum.overdueAmount || sum.nextDueAmount || 0) : 0;
@@ -135,6 +137,7 @@ export async function signedStateFor(deviceId: string, db: Db = pool) {
     dues: sum ? { amount: dueAmount, overdueDays: sum.overdueDays, next: sum.nextDueDate, balance: sum.balance } : null,
     upi: upiLink(d.upi_id, d.shop_name, dueAmount, `EMI ${d.customer_name}`.slice(0, 50)),
     ncl: noContactLockAt,
+    ncl2: noContactFullLockAt,
     loc: d.locate_requested || d.lock_state === 'locked',
     frp: s.frpAccountIds,
     t: Math.floor(Date.now() / 1000),

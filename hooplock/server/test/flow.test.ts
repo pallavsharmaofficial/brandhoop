@@ -152,6 +152,24 @@ describe('HoopLock end to end', () => {
     expect(locs.body.items[0].lat).toBe(27.73);
   });
 
+  it('wakes the phone\'s open wait request the moment the shop changes its state', async () => {
+    const auth = `Device ${device.deviceId}.${device.apiToken}`;
+    const sync = await call('POST', '/agent/v1/sync', auth, { appliedSeq: 1, appliedState: 'locked' });
+    const seq = verify(device.commandKey, sync.body.state).s;
+    // An older sequence answers at once.
+    const stale = await call('POST', '/agent/v1/wait', auth, { seq: seq - 1, timeout: 5 });
+    expect(stale.body.changed).toBe(true);
+    // Up to date: the request stays open until the shop acts.
+    const started = Date.now();
+    const waiting = call('POST', '/agent/v1/wait', auth, { seq, timeout: 15 });
+    await new Promise((r) => setTimeout(r, 300));
+    const r = await call('POST', `/api/devices/${deviceId}/state`, ownerToken, { state: 'locked', reason: 'overdue', message: 'Please pay your EMI today' });
+    expect(r.status).toBe(200);
+    const w = await waiting;
+    expect(w.body.changed).toBe(true);
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
   it('rejects a bad device token', async () => {
     const r = await call('POST', '/agent/v1/sync', `Device ${device.deviceId}.wrong`, { appliedSeq: 1, appliedState: 'x' });
     expect(r.status).toBe(401);

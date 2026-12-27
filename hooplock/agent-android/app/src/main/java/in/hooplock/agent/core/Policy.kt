@@ -67,6 +67,8 @@ class Policy(private val ctx: Context) {
             )
         }
         if (Build.VERSION.SDK_INT >= 30) safe("autotime") { dpm.setAutoTimeEnabled(admin, true) }
+        // No "Force stop" / "Clear data" for HoopLock, and OEM battery savers leave it alone.
+        if (Build.VERSION.SDK_INT >= 30) safe("user control") { dpm.setUserControlDisabledPackages(admin, listOf(pkg)) }
     }
 
     /** Full lock: only our lock screen, the emergency dialer and incoming-call UI can run. */
@@ -128,6 +130,7 @@ class Policy(private val ctx: Context) {
         exitLock()
         safe("restrictions clear") { baseRestrictions.forEach { dpm.clearUserRestriction(admin, it) } }
         safe("uninstall unblock") { dpm.setUninstallBlocked(admin, pkg, false) }
+        if (Build.VERSION.SDK_INT >= 30) safe("user control clear") { dpm.setUserControlDisabledPackages(admin, emptyList()) }
         if (Build.VERSION.SDK_INT >= 30) safe("frp clear") { dpm.setFactoryResetProtectionPolicy(admin, null) }
         @Suppress("DEPRECATION")
         safe("clear owner") { dpm.clearDeviceOwnerApp(pkg) }
