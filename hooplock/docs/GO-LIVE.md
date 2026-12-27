@@ -39,8 +39,10 @@ a `*.up.railway.app` address, so you can change hosting later without touching p
 
 ## 3. Deploy
 
-1. New Project → **Deploy from GitHub repo** → `brandhoop`, branch `claude/keen-ptolemy-7q2r65`
-   (or `main` after merging). `railway.toml` in the repo tells Railway to build `hooplock/Dockerfile`.
+1. New Project → **Deploy from GitHub repo** → `brandhoop`. Then app service → **Settings → Source**:
+   branch **`hooplock-live`** (not `main`: `main` publishes the BrandHoop website), and turn on
+   **Wait for CI**. `railway.toml` tells Railway to build `hooplock/Dockerfile` and to redeploy only
+   when files under `hooplock/` change.
 2. In the same project: **+ New → Database → PostgreSQL**.
 3. App service → **Variables**:
 
@@ -61,6 +63,33 @@ a `*.up.railway.app` address, so you can change hosting later without touching p
    ADMIN_PASSWORD, fill in shop details (name, phone numbers for "Call shop", UPI ID).
 7. Backups: in the Postgres service turn on backups if your plan offers them; otherwise take a
    weekly `pg_dump` (Postgres service → Connect gives the command).
+
+## Live releases (how fixes reach the live server)
+
+| Branch | What it is |
+|---|---|
+| `claude/...` (work branch) | Fixes in progress. Tested on the codespace and test phones. |
+| `hooplock-live` | **What admins and customer phones use.** Every push redeploys Railway automatically. |
+
+1. A fix is made and tested on the work branch (codespace + test phone).
+2. It is pushed to `hooplock-live`:
+   `git push origin <work-branch>:hooplock-live`
+3. GitHub runs **HoopLock server checks** (`.github/workflows/hooplock-ci.yml`: typecheck + tests on
+   a real PostgreSQL). Only if they pass, Railway builds and swaps in the new version. If the new
+   version fails its `/healthz` check, Railway keeps the old one running. No downtime either way.
+4. Database changes are applied automatically at start (`hooplock/server/migrations`).
+5. A new locker app version (`agent-dist/hooplock-agent.apk`) reaches phones on their next check-in.
+
+Roll back: Railway → app service → Deployments → pick the previous one → **Redeploy**.
+
+## Admin accounts for the BrandHoop team
+
+- `ADMIN_PHONE` / `ADMIN_PASSWORD` is the **super admin** (you). It creates shops (merchants) and
+  gives them lock keys.
+- Each shop gets an **owner** login. The owner adds **staff** in the shop app (Staff page). Staff can
+  sell and enrol phones but cannot change shop settings or staff.
+- Every action is recorded in the Audit log with who did it.
+- Give every person their own login; never share the super admin password.
 
 ## 4. Selling a phone (laptop setup, ~5 minutes per phone)
 
@@ -111,9 +140,10 @@ The signing key `hooplock-release.jks` (kept outside git, 2 copies) must sign ev
 ```bash
 cd hooplock/agent-android
 # raise versionCode / versionName in app/build.gradle.kts
-./gradlew assembleRelease                      # sale build (adb blocked on phones)
+./gradlew assembleRelease -PdiagUrl=https://api.brandhoop.in   # sale build (adb blocked on phones)
 cp app/build/outputs/apk/release/app-release.apk ../agent-dist/hooplock-agent.apk
-git commit -am "HoopLock agent x.y.z" && git push   # Railway redeploys by itself
+git commit -am "HoopLock agent x.y.z" && git push   # work branch: test first
+git push origin HEAD:hooplock-live                  # then live: Railway redeploys by itself
 ```
 
 `./gradlew assembleRelease -PhoopTest` makes a **test** build that keeps adb on. Never sell one.

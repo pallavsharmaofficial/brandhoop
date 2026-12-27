@@ -1,0 +1,46 @@
+name: HoopLock server checks
+
+# Runs the server tests against a real PostgreSQL on every HoopLock change.
+# Railway (service setting "Wait for CI") deploys the hooplock-live branch only after this passes.
+on:
+  push:
+    branches: [hooplock-live, 'claude/**']
+    paths: ['hooplock/**', 'railway.toml', '.github/workflows/hooplock-ci.yml']
+  pull_request:
+    paths: ['hooplock/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hooplock
+          POSTGRES_PASSWORD: hooplock
+          POSTGRES_DB: hooplock_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U hooplock" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: hooplock/server
+    env:
+      TEST_DATABASE_URL: postgres://hooplock:hooplock@localhost:5432/hooplock_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hooplock/server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Locker APK is present
+        working-directory: hooplock/agent-dist
+        run: test -s hooplock-agent.apk

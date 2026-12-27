@@ -3,6 +3,8 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "hooplock/Dockerfile"
+# Website-only commits on other paths do not redeploy the server.
+watchPatterns = ["hooplock/**", "railway.toml"]
 
 [deploy]
 healthcheckPath = "/healthz"
