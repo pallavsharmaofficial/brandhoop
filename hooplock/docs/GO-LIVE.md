@@ -23,6 +23,12 @@ How fast commands reach a phone: as soon as the customer opens HoopLock or taps 
 otherwise within about 15 minutes (a little longer when the phone is asleep). Add Firebase (step 5)
 to get seconds.
 
+## 0. Server on the shop's Windows PC (chosen, no monthly fee)
+
+The server runs on a Windows 10/11 PC with a free fixed https address (Tailscale Funnel). One command
+installs everything: see **`hooplock/deploy/windows/README.md`**. Steps 1–3 below (domain, Railway)
+are the paid cloud alternative.
+
 ## 1. Domain (do this first, ~₹800/year)
 
 Phones remember the server address at setup, forever. Use **your own domain**, never the codespace or
